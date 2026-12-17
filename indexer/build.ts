@@ -1,4 +1,5 @@
-import type { Entry, List, Payload, Repo } from './types.ts'
+import { createHash } from 'node:crypto'
+import type { Entry, List, Payload, Repo, Source } from './types.ts'
 
 export function repoKey(source: string): string | undefined {
   const m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(source)
@@ -17,25 +18,63 @@ function isNewer(a: string, b: string): boolean {
   return false
 }
 
-export function build(atlas: Payload[], mirror: Payload[], repos: Map<string, Repo>, lists: List[], now = Date.now()) {
-  const byId = new Map<string, Payload>()
-  for (const p of [...atlas, ...mirror]) {
-    const seen = byId.get(p.id)
-    if (!seen || isNewer(p.version, seen.version)) byId.set(p.id, p)
-  }
+const REQUIRED = ['id', 'name', 'filename', 'url', 'source', 'version', 'last_update'] as const
+// A checksum is optional, as in Payload Manager, but a malformed one would make it reject the entry.
+const isValid = (p: Payload) =>
+  REQUIRED.every((k) => typeof p[k] === 'string' && p[k]) && (p.checksum === undefined || /^[0-9a-f]{64}$/i.test(p.checksum))
 
+/** Some sources leave out ids, so they get one from the name, shaped like Payload Manager's ids. */
+const withId = (p: Payload): Payload =>
+  p.id || typeof p.name !== 'string' ? p : { ...p, id: p.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') }
+
+/** A download that comes from the releases of the same repo the stars were counted on. */
+const fromOwnRelease = (p: Payload) =>
+  /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\//i.test(p.url) && repoKey(p.url) === repoKey(p.source)
+
+/** Keys icons by their content, so icons from different sources never collide and repeats are stored once. */
+export function keyIcons(payloads: Payload[], icons: Record<string, string>, into: Map<string, string>): Payload[] {
+  return payloads.map(({ icon_key, ...p }) => {
+    const data = icon_key && icons[icon_key]
+    if (!data) return p
+    const key = createHash('sha256').update(data).digest('hex').slice(0, 16)
+    into.set(key, data)
+    return { ...p, icon_key: key }
+  })
+}
+
+/** Sources come in priority order: on a version tie the earlier source wins. */
+export function build(sources: Source[], repos: Map<string, Repo>, lists: List[], now = Date.now()) {
+  const dropped: string[] = []
+  const byId = new Map<string, Payload>()
   const iconById = new Map<string, string>()
   const iconByRepo = new Map<string, string>()
-  for (const p of mirror) {
-    if (!p.icon_key) continue
-    iconById.set(p.id, p.icon_key)
-    const repo = repoKey(p.source)
-    if (repo) iconByRepo.set(repo, p.icon_key)
+  for (const source of sources) {
+    for (const p of source.payloads.map(withId)) {
+      if (!isValid(p)) dropped.push(`${p.id ?? '?'}: invalid entry in ${source.id}`)
+      else if (!source.trusted && !fromOwnRelease(p)) dropped.push(`${p.id}: download not from its repo's releases in ${source.id}`)
+      else {
+        const seen = byId.get(p.id)
+        if (!seen || isNewer(p.version, seen.version)) byId.set(p.id, p)
+        if (!p.icon_key) continue
+        if (!iconById.has(p.id)) iconById.set(p.id, p.icon_key)
+        const repo = repoKey(p.source)
+        if (repo && !iconByRepo.has(repo)) iconByRepo.set(repo, p.icon_key)
+      }
+    }
   }
 
+  // Two ids with the same checksum are the same file listed twice: the earlier one stays.
+  const bySum = new Map<string, string>()
+  const unique = [...byId.values()].filter((p) => {
+    const sum = p.checksum?.toLowerCase()
+    const first = sum && bySum.get(sum)
+    if (first) dropped.push(`${p.id}: same file as ${first}`)
+    else if (sum) bySum.set(sum, p.id)
+    return !first
+  })
+
   const kept: Entry[] = []
-  const dropped: string[] = []
-  for (const p of byId.values()) {
+  for (const p of unique) {
     const key = repoKey(p.source)
     const repo = key && repos.get(key)
     if (!key) dropped.push(`${p.id}: no GitHub source`)

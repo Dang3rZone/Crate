@@ -16,3 +16,10 @@ it('throws when GitHub refuses the query', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })))
   await expect(fetchRepos(['a/b'], 'bad')).rejects.toThrow('401')
 })
+
+it('asks GitHub in batches of 50 repos', async () => {
+  const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ data: {} })))
+  vi.stubGlobal('fetch', fetch)
+  await fetchRepos(Array.from({ length: 120 }, (_, i) => `o/r${i}`), 'token')
+  expect(fetch).toHaveBeenCalledTimes(3)
+})

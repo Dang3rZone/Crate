@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { build, repoKey } from './build.ts'
+import { build, keyIcons, repoKey } from './build.ts'
 import type { List, Payload, Repo } from './types.ts'
 
 const payload = (p: Partial<Payload>): Payload => ({
@@ -11,7 +11,6 @@ const payload = (p: Partial<Payload>): Payload => ({
   description: 'Storage manager',
   version: 'v2.1.0',
   category: 'Utilities & Tools',
-  checksum: 'ff4b',
   last_update: '2026-12-17T16:40:24+08:00',
   ...p,
 })
@@ -30,7 +29,17 @@ const lists: List[] = [
   { id: 'curated', name: 'Crate', file: 'payloads.json', minStars: 50, activeDays: Infinity },
   { id: 'love', name: 'Crate: needs love', file: 'love.json', minStars: 0, activeDays: 90 },
 ]
-const run = (atlas: Payload[], mirror: Payload[] = []) => build(atlas, mirror, repos, lists, NOW)
+const run = (atlas: Payload[], mirror: Payload[] = [], other: Payload[] = []) =>
+  build(
+    [
+      { id: 'atlas', url: '', trusted: true, payloads: atlas },
+      { id: 'mirror', url: '', trusted: true, payloads: mirror },
+      { id: 'other', url: '', payloads: other },
+    ],
+    repos,
+    lists,
+    NOW,
+  )
 
 describe('repoKey', () => {
   it('reads owner/repo from release and repo URLs, lowercased', () => {
@@ -72,19 +81,64 @@ describe('build', () => {
     expect(kept.map((p) => p.version)).toEqual(['13.1.40'])
   })
 
-  it('takes icons from the mirror by id, then by repo', () => {
+  it('takes icons from any source by id, then by repo', () => {
     const { kept } = run(
       [payload({}), payload({ id: 'haul-lite' })],
       [payload({ version: 'v1.0.0', icon_key: 'by-id' }), payload({ id: 'haul-old', version: 'v1.0.0', icon_key: 'by-repo' })],
     )
     expect(Object.fromEntries(kept.map((p) => [p.id, p.icon_key]))).toEqual({
       haul: 'by-id',
-      'haul-lite': 'by-repo',
+      'haul-lite': 'by-id',
       'haul-old': 'by-repo',
     })
   })
 
   it('cuts last_update to the date Payload Manager expects', () => {
     expect(run([payload({})]).kept[0].last_update).toBe('2026-12-17')
+  })
+
+  it('keeps entries from untrusted sources only when the download is a release of the same repo', () => {
+    const { kept, dropped } = run([], [], [
+      payload({}),
+      payload({ id: 'swapped', url: 'https://github.com/evil/fork/releases/download/v1/haul.elf' }),
+      payload({ id: 'hosted', url: 'https://example.com/haul.elf' }),
+    ])
+    expect(kept.map((p) => p.id)).toEqual(['haul'])
+    expect(dropped).toEqual([
+      "swapped: download not from its repo's releases in other",
+      "hosted: download not from its repo's releases in other",
+    ])
+  })
+
+  it('keeps one entry per file when sources list it under different ids', () => {
+    const sum = 'f'.repeat(64)
+    const { kept, dropped } = run(
+      [payload({ checksum: sum })],
+      [],
+      [payload({ id: 'haul-stable', checksum: sum }), payload({ id: 'haul-lite', checksum: 'a'.repeat(64) })],
+    )
+    expect(kept.map((p) => p.id)).toEqual(['haul', 'haul-lite'])
+    expect(dropped).toEqual(['haul-stable: same file as haul'])
+  })
+
+  it('names entries without an id after their name and accepts a missing checksum', () => {
+    const { kept } = run([], [], [payload({ id: '', name: 'Haul Lite!' })])
+    expect(kept.map((p) => [p.id, p.checksum])).toEqual([['haul-lite', undefined]])
+  })
+
+  it('drops entries missing a required field or with a malformed checksum', () => {
+    const { kept, dropped } = run([payload({ checksum: 'abc' }), payload({ id: 'nameless', name: '' })])
+    expect(kept).toEqual([])
+    expect(dropped).toEqual(['haul: invalid entry in atlas', 'nameless: invalid entry in atlas'])
+  })
+})
+
+describe('keyIcons', () => {
+  it('keys icons by content and drops keys with no icon', () => {
+    const into = new Map<string, string>()
+    const out = keyIcons([payload({ icon_key: 'a' }), payload({ id: 'b', icon_key: 'b' }), payload({ id: 'c', icon_key: 'missing' })], { a: 'data:x', b: 'data:x' }, into)
+    expect(out[0].icon_key).toBe(out[1].icon_key)
+    expect(out[2].icon_key).toBeUndefined()
+    expect([...into.values()]).toEqual(['data:x'])
   })
 })

@@ -1,10 +1,15 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { build, repoKey } from './build.ts'
+import { build, keyIcons, repoKey } from './build.ts'
 import { fetchRepos } from './github.ts'
-import type { Catalog, List } from './types.ts'
+import type { Catalog, List, Payload, Source } from './types.ts'
 
-const ATLAS = 'https://raw.githubusercontent.com/lucaszhongsj/ps5-payloads-atlas/HEAD/payloads.json'
-const MIRROR = 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json'
+// Priority order. The first two are the community catalogs Payload Manager users already rely on.
+const SOURCES: Omit<Source, 'payloads'>[] = [
+  { id: 'atlas', url: 'https://raw.githubusercontent.com/lucaszhongsj/ps5-payloads-atlas/HEAD/payloads.json', trusted: true },
+  { id: 'mirror', url: 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json', trusted: true },
+  { id: 'linkcentralizer', url: 'https://pedrohti.github.io/ps5-payloads-source/payloads.json' },
+  { id: 'thewizwiki', url: 'https://thewizwikii.github.io/ps5-custom-payloads/payloads.json' },
+]
 // First list a payload fits wins. Each list is a Payload Manager source.
 // 50 stars means a payload has proven itself, so it stays however quiet it gets.
 const LISTS: List[] = [
@@ -21,15 +26,27 @@ async function getJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-const [atlas, mirror] = await Promise.all([getJson<Catalog>(ATLAS), getJson<Catalog>(MIRROR)])
-const all = [...atlas.payloads, ...mirror.payloads]
-const repos = [...new Set(all.map((p) => repoKey(p.source)).filter((r) => r !== undefined))]
-const { kept, dropped } = build(atlas.payloads, mirror.payloads, await fetchRepos(repos, token), LISTS)
+const icons = new Map<string, string>()
 
-const mirrorIcons = mirror.icons_url
-  ? (await getJson<{ icons: Record<string, string> }>(new URL(mirror.icons_url, MIRROR).href)).icons
-  : {}
-const icons = Object.fromEntries(kept.flatMap((p) => (p.icon_key && mirrorIcons[p.icon_key] ? [[p.icon_key, mirrorIcons[p.icon_key]]] : [])))
+/** A source that fails to load is skipped for this run, so one outage can't stop the catalog. */
+async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
+  try {
+    const catalog = await getJson<Catalog | Payload[]>(source.url)
+    const { payloads, icons_url } = Array.isArray(catalog) ? { payloads: catalog, icons_url: undefined } : catalog
+    const map = icons_url
+      ? (await getJson<{ icons: Record<string, string> }>(new URL(icons_url, source.url).href).catch(() => ({ icons: {} }))).icons
+      : {}
+    return { ...source, payloads: keyIcons(payloads, map, icons) }
+  } catch (e) {
+    console.log(`Skipped source ${source.id}: ${(e as Error).message}`)
+    return { ...source, payloads: [] }
+  }
+}
+
+const sources = await Promise.all(SOURCES.map(load))
+const all = sources.flatMap((s) => s.payloads)
+const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
+const { kept, dropped } = build(sources, await fetchRepos(repos, token), LISTS)
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))
@@ -38,7 +55,8 @@ for (const list of LISTS) {
   const payloads = (byList.get(list.id) ?? []).map(({ crate, ...p }) => p)
   await writeFile(`dist/${list.file}`, JSON.stringify({ name: list.name, icons_url: 'icons.json', payloads }))
 }
-await writeFile('dist/icons.json', JSON.stringify({ icons }))
+const used = new Set(kept.map((p) => p.icon_key))
+await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
 
 const counts = LISTS.map((l) => `${l.id} ${byList.get(l.id)?.length ?? 0}`).join(', ')
 console.log(`Kept ${kept.length} of ${all.length} (${counts}), dropped ${dropped.length}:`)
