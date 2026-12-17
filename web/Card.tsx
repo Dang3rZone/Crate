@@ -10,7 +10,24 @@ export function tapeColor(category: string): string {
   return TAPES[sum % TAPES.length]
 }
 
-export function Card({ payload, icon }: { payload: Entry; icon?: string }) {
+export function Icon({ name, src }: { name: string; src?: string }) {
+  return src ? (
+    <img className="icon" src={src} alt="" />
+  ) : (
+    <span className="icon initials" aria-hidden="true">
+      {initials(name)}
+    </span>
+  )
+}
+
+interface CardProps {
+  payload: Entry
+  icon?: string
+  href: string
+  onOpen: () => void
+}
+
+export function Card({ payload, icon, href, onOpen }: CardProps) {
   const list = LISTS.find((l) => l.id === payload.crate.list)
   return (
     <div className="parcel">
@@ -23,15 +40,20 @@ export function Card({ payload, icon }: { payload: Entry; icon?: string }) {
         </span>
         <span className={`stamp stamp-${payload.crate.list}`}>{list?.label}</span>
         <div className="head">
-          {icon ? (
-            <img className="icon" src={icon} alt="" />
-          ) : (
-            <span className="icon initials" aria-hidden="true">
-              {initials(payload.name)}
-            </span>
-          )}
+          <Icon name={payload.name} src={icon} />
           <div className="title">
-            <h2>{payload.name}</h2>
+            <h2>
+              <a
+                href={href}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
+                  e.preventDefault()
+                  onOpen()
+                }}
+              >
+                {payload.name}
+              </a>
+            </h2>
             <p className="by">{[payload.author, payload.version].filter(Boolean).join(' · ')}</p>
           </div>
         </div>

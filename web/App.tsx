@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card } from './Card.tsx'
+import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
 import { type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
 
@@ -21,6 +22,7 @@ export function App() {
   const payloads = catalog?.payloads ?? []
   const categories = [...new Set(payloads.filter((p) => p.crate.list === query.list).map((p) => p.category))].sort()
   const shown = select(payloads, query)
+  const opened = payloads.find((p) => p.id === query.open)
 
   return (
     <main>
@@ -75,10 +77,20 @@ export function App() {
       <section className="grid" role="tabpanel">
         {shown.map((p) => (
           <Safe key={p.id}>
-            <Card payload={p} icon={p.icon_key && catalog?.icons[p.icon_key]} />
+            <Card
+              payload={p}
+              icon={p.icon_key && catalog?.icons[p.icon_key]}
+              href={location.pathname + writeQuery({ ...query, open: p.id })}
+              onOpen={() => update({ open: p.id })}
+            />
           </Safe>
         ))}
       </section>
+      {opened && (
+        <Safe>
+          <PayloadSheet payload={opened} icon={opened.icon_key && catalog?.icons[opened.icon_key]} onClose={() => update({ open: '' })} />
+        </Safe>
+      )}
     </main>
   )
 }

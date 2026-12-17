@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { DEFAULT_QUERY, type Entry, readQuery, select, writeQuery } from './catalog.ts'
+import { DEFAULT_QUERY, type Entry, readQuery, repoUrl, select, writeQuery } from './catalog.ts'
 
 const entry = (id: string, p: Partial<Entry> = {}): Entry => ({
   id,
@@ -32,8 +32,13 @@ it('sorts by last update, newest first', () => {
 })
 
 it('round-trips the query through the URL and ignores values it does not know', () => {
-  const query = { list: 'love', q: 'ftp server', category: 'Networking', minStars: 100, sort: 'name' as const }
+  const query = { list: 'love', open: 'haul', q: 'ftp server', category: 'Networking', minStars: 100, sort: 'name' as const }
   expect(readQuery(writeQuery(query))).toEqual(query)
   expect(readQuery('?list=nope&sort=nope&stars=lots')).toEqual(DEFAULT_QUERY)
   expect(writeQuery(DEFAULT_QUERY)).toBe('')
+})
+
+it('links to the repo front page, where the Star button is', () => {
+  expect(repoUrl('https://github.com/phantomptr/ps5upload/releases')).toBe('https://github.com/phantomptr/ps5upload')
+  expect(repoUrl('https://example.com/x')).toBe('https://example.com/x')
 })
