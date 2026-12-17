@@ -3,14 +3,14 @@ import { fetchStars } from './github.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('batches repos into one query and maps missing repos to 0', async () => {
+it('batches repos into one query and leaves out repos GitHub did not find', async () => {
   const fetch = vi.fn().mockResolvedValue(
     new Response(JSON.stringify({ data: { r0: { stargazerCount: 122 }, r1: null } })),
   )
   vi.stubGlobal('fetch', fetch)
   const stars = await fetchStars(['dang3rzone/haul', 'gone/repo'], 'token')
   expect(fetch).toHaveBeenCalledOnce()
-  expect([...stars]).toEqual([['dang3rzone/haul', 122], ['gone/repo', 0]])
+  expect([...stars]).toEqual([['dang3rzone/haul', 122]])
 })
 
 it('throws when GitHub refuses the query', async () => {
