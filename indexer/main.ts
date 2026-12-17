@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { build, keyIcons, repoKey } from './build.ts'
+import { build, keyIcons, repoKey, report } from './build.ts'
 import { fetchRepos } from './github.ts'
 import type { Catalog, List, Payload, Source } from './types.ts'
 
@@ -55,6 +55,7 @@ for (const list of LISTS) {
   const payloads = (byList.get(list.id) ?? []).map(({ crate, ...p }) => p)
   await writeFile(`dist/${list.file}`, JSON.stringify({ name: list.name, icons_url: 'icons.json', payloads }))
 }
+await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
 

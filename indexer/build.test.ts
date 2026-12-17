@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { build, keyIcons, repoKey } from './build.ts'
+import { build, keyIcons, repoKey, report } from './build.ts'
 import type { List, Payload, Repo } from './types.ts'
 
 const payload = (p: Partial<Payload>): Payload => ({
@@ -140,5 +140,24 @@ describe('keyIcons', () => {
     expect(out[0].icon_key).toBe(out[1].icon_key)
     expect(out[2].icon_key).toBeUndefined()
     expect([...into.values()]).toEqual(['data:x'])
+  })
+})
+
+describe('report', () => {
+  it('lists the sources, the rules with their numbers and every drop', () => {
+    const sources = [{ id: 'atlas', url: 'https://a', trusted: true, payloads: [payload({})] }, { id: 'other', url: 'https://b', payloads: [] }]
+    const { kept, dropped } = build(sources, repos, lists, NOW)
+    expect(report(sources, lists, kept, dropped, new Date(NOW))).toEqual({
+      built: '2026-12-17T00:00:00.000Z',
+      sources: [
+        { id: 'atlas', url: 'https://a', trusted: true, entries: 1 },
+        { id: 'other', url: 'https://b', trusted: false, entries: 0 },
+      ],
+      lists: [
+        { id: 'curated', minStars: 50, activeDays: null, kept: 1 },
+        { id: 'love', minStars: 0, activeDays: 90, kept: 0 },
+      ],
+      dropped: [],
+    })
   })
 })

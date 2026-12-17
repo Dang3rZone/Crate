@@ -94,3 +94,19 @@ export function build(sources: Source[], repos: Map<string, Repo>, lists: List[]
   kept.sort((a, b) => a.id.localeCompare(b.id))
   return { kept, dropped }
 }
+
+/** What a run did, published next to the catalog so anyone can see why a payload is in or out. */
+export function report(sources: Source[], lists: List[], kept: Entry[], dropped: string[], now = new Date()) {
+  return {
+    built: now.toISOString(),
+    sources: sources.map(({ id, url, trusted, payloads }) => ({ id, url, trusted: !!trusted, entries: payloads.length })),
+    // JSON has no Infinity, so a list without an activity limit says null.
+    lists: lists.map(({ id, minStars, activeDays }) => ({
+      id,
+      minStars,
+      activeDays: Number.isFinite(activeDays) ? activeDays : null,
+      kept: kept.filter((p) => p.crate.list === id).length,
+    })),
+    dropped,
+  }
+}
