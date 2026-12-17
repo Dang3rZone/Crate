@@ -1,0 +1,30 @@
+/* Every colour and font is a token, so the chosen look is a change to this block only. */
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --ink: #1b1b1b;
+  --muted: #5f5f5f;
+  --accent: #1f5fbf;
+  --radius: 10px;
+  --font: system-ui, sans-serif;
+  --font-head: system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--font); }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-head); margin: 0; }
+
+[role='tablist'] { display: flex; gap: 8px; }
+[role='tab'] { min-height: 44px; padding: 0 16px; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+[role='tab'][aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 16px; }
+.card { display: flex; gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--surface); }
+.icon { flex: none; width: 56px; height: 56px; border-radius: var(--radius); }
+.initials { display: grid; place-items: center; background: var(--accent); color: var(--surface); font-weight: 700; }
+.info { min-width: 0; }
+.card h2 { margin: 0; font-size: 1.05rem; }
+.description { margin: 4px 0; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; color: var(--muted); font-size: 0.85rem; }

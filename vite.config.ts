@@ -1,0 +1,12 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// The store is built into dist/ next to the catalog the indexer writes there.
+// In dev, dist/ is served as is, so `npm run index` once gives the store real data.
+export default defineConfig(({ command }) => ({
+  root: 'web',
+  base: './',
+  plugins: [react()],
+  publicDir: command === 'serve' ? '../dist' : false,
+  build: { outDir: '../dist', emptyOutDir: false },
+}))
