@@ -36,8 +36,9 @@ export function build(atlas: Payload[], mirror: Payload[], stars: Map<string, nu
   const dropped: string[] = []
   for (const p of byId.values()) {
     const repo = repoKey(p.source)
-    const count = repo ? stars.get(repo) ?? 0 : 0
+    const count = repo ? stars.get(repo) : undefined
     if (!repo) dropped.push(`${p.id}: no GitHub source`)
+    else if (count === undefined) dropped.push(`${p.id}: repo not found`)
     else if (count < minStars) dropped.push(`${p.id}: ${count} stars`)
     else {
       const icon_key = iconById.get(p.id) ?? iconByRepo.get(repo)

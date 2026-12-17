@@ -10,5 +10,5 @@ export async function fetchStars(repos: string[], token: string): Promise<Map<st
   })
   const { data } = await res.json()
   if (!res.ok || !data) throw new Error(`GitHub GraphQL failed: ${res.status}`)
-  return new Map(repos.map((r, i) => [r, data[`r${i}`]?.stargazerCount ?? 0]))
+  return new Map(repos.flatMap((r, i): [string, number][] => (data[`r${i}`] ? [[r, data[`r${i}`].stargazerCount]] : [])))
 }

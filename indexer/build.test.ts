@@ -33,13 +33,14 @@ describe('build', () => {
         payload({}),
         payload({ id: 'tiny', source: 'https://github.com/someone/tiny' }),
         payload({ id: 'offsite', source: 'https://example.com/offsite' }),
+        payload({ id: 'renamed', source: 'https://github.com/someone/renamed' }),
       ],
       [],
       stars,
       50,
     )
     expect(kept.map((p) => [p.id, p.stars])).toEqual([['haul', 122]])
-    expect(dropped).toEqual(['tiny: 10 stars', 'offsite: no GitHub source'])
+    expect(dropped).toEqual(['tiny: 10 stars', 'offsite: no GitHub source', 'renamed: repo not found'])
   })
 
   it('merges duplicate ids across sources, keeping the newer version', () => {
