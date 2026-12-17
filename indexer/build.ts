@@ -92,7 +92,7 @@ export function build(sources: Source[], repos: Map<string, Repo>, lists: List[]
       else {
         const icon_key = iconById.get(p.id) ?? iconByRepo.get(key)
         const crate = { list: list.id, stars: repo.stars, last_commit }
-        kept.push({ ...p, last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
+        kept.push({ ...p, category: p.category || 'Other', last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
       }
     }
   }

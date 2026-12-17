@@ -24,7 +24,9 @@ export function App() {
   return (
     <main>
       <header>
-        <h1>Crate</h1>
+        <h1>
+          Crate<small>by Dang3rZone</small>
+        </h1>
         <nav role="tablist">
           {LISTS.map((l) => (
             <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
