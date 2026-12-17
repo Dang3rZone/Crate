@@ -2,8 +2,8 @@ name: Index
 on:
   schedule:
     - cron: '17 5 * * *'
-  push:
-    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,15 @@ jobs:
     environment:
       name: github-pages
     steps:
+      - id: release
+        run: |
+          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.release.outputs.tag }}
       - uses: actions/setup-node@v5
         with:
           node-version: 24
