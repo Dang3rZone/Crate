@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Card } from './Card.tsx'
-import { type Catalog, LISTS, loadCatalog } from './catalog.ts'
+import { type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
+
+const MIN_STARS = [0, 100, 500, 1000]
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog>()
   const [failed, setFailed] = useState(false)
-  const [list, setList] = useState<string>(LISTS[0].id)
+  const [query, setQuery] = useState(() => readQuery(location.search))
+  const update = (patch: Partial<Query>) => setQuery((q) => ({ ...q, ...patch }))
 
   useEffect(() => {
     loadCatalog().then(setCatalog, () => setFailed(true))
   }, [])
+  useEffect(() => {
+    history.replaceState(null, '', location.pathname + writeQuery(query))
+  }, [query])
 
-  const shown = (catalog?.payloads ?? [])
-    .filter((p) => p.crate.list === list)
-    .sort((a, b) => b.crate.stars - a.crate.stars)
+  const payloads = catalog?.payloads ?? []
+  const categories = [...new Set(payloads.filter((p) => p.crate.list === query.list).map((p) => p.category))].sort()
+  const shown = select(payloads, query)
 
   return (
     <main>
@@ -21,14 +27,48 @@ export function App() {
         <h1>Crate</h1>
         <nav role="tablist">
           {LISTS.map((l) => (
-            <button key={l.id} role="tab" aria-selected={l.id === list} onClick={() => setList(l.id)}>
+            <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
               {l.label}
             </button>
           ))}
         </nav>
       </header>
+      <search className="filters">
+        <input type="search" aria-label="Search payloads" placeholder="What do you need?" value={query.q} onChange={(e) => update({ q: e.target.value })} />
+        <div className="chips">
+          {['', ...categories].map((c) => (
+            <button key={c} aria-pressed={query.category === c} onClick={() => update({ category: c })}>
+              {c || 'All'}
+            </button>
+          ))}
+        </div>
+        <select aria-label="Minimum stars" value={query.minStars} onChange={(e) => update({ minStars: Number(e.target.value) })}>
+          {MIN_STARS.map((n) => (
+            <option key={n} value={n}>
+              {n ? `${n}+ stars` : 'Any stars'}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Sort by" value={query.sort} onChange={(e) => update({ sort: e.target.value as Sort })}>
+          {Object.entries(SORTS).map(([id, s]) => (
+            <option key={id} value={id}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </search>
       {failed && <p role="alert">The catalog couldn't be loaded. Try again in a moment.</p>}
       {!catalog && !failed && <p>Loading payloads…</p>}
+      {catalog && (
+        <p className="count" aria-live="polite">
+          {shown.length ? `${shown.length} payloads` : 'Nothing matches. '}
+          {!shown.length && (
+            <button className="link" onClick={() => setQuery({ ...DEFAULT_QUERY, list: query.list })}>
+              Clear filters
+            </button>
+          )}
+        </p>
+      )}
       <section className="grid" role="tabpanel">
         {shown.map((p) => (
           <Card key={p.id} payload={p} icon={p.icon_key && catalog?.icons[p.icon_key]} />

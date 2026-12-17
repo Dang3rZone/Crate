@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest'
+import { DEFAULT_QUERY, type Entry, readQuery, select, writeQuery } from './catalog.ts'
+
+const entry = (id: string, p: Partial<Entry> = {}): Entry => ({
+  id,
+  name: id,
+  filename: `${id}.elf`,
+  url: '',
+  source: '',
+  description: '',
+  version: 'v1',
+  category: 'Tools',
+  last_update: '2026-12-01',
+  crate: { list: 'curated', stars: 100, last_commit: '2026-12-01' },
+  ...p,
+})
+
+it('matches every word across name, description, category and author', () => {
+  const payloads = [
+    entry('ftpsrv', { description: 'File transfer over FTP', author: 'john' }),
+    entry('klogsrv', { description: 'Kernel log over the network' }),
+  ]
+  const ids = (q: string) => select(payloads, { ...DEFAULT_QUERY, q }).map((p) => p.id)
+  expect(ids('transfer john')).toEqual(['ftpsrv'])
+  expect(ids('over')).toEqual(['ftpsrv', 'klogsrv'])
+  expect(ids('transfer kernel')).toEqual([])
+})
+
+it('sorts by last update, newest first', () => {
+  const payloads = [entry('old', { last_update: '2026-01-01' }), entry('new', { last_update: '2026-12-01' })]
+  expect(select(payloads, { ...DEFAULT_QUERY, sort: 'updated' }).map((p) => p.id)).toEqual(['new', 'old'])
+})
+
+it('round-trips the query through the URL and ignores values it does not know', () => {
+  const query = { list: 'love', q: 'ftp server', category: 'Networking', minStars: 100, sort: 'name' as const }
+  expect(readQuery(writeQuery(query))).toEqual(query)
+  expect(readQuery('?list=nope&sort=nope&stars=lots')).toEqual(DEFAULT_QUERY)
+  expect(writeQuery(DEFAULT_QUERY)).toBe('')
+})

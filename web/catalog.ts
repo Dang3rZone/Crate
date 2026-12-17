@@ -32,3 +32,59 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join('')
+
+export const SORTS = {
+  stars: { label: 'Most stars', compare: (a: Entry, b: Entry) => b.crate.stars - a.crate.stars },
+  updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => b.last_update.localeCompare(a.last_update) },
+  name: { label: 'Name', compare: (a: Entry, b: Entry) => a.name.localeCompare(b.name) },
+}
+export type Sort = keyof typeof SORTS
+
+export interface Query {
+  list: string
+  q: string
+  category: string
+  minStars: number
+  sort: Sort
+}
+
+export const DEFAULT_QUERY: Query = { list: LISTS[0].id, q: '', category: '', minStars: 0, sort: 'stars' }
+
+// The query lives in the URL, so a search can be shared. Defaults are left out to keep links short.
+const PARAMS = { list: 'list', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const
+
+export function readQuery(search: string): Query {
+  const params = new URLSearchParams(search)
+  const get = (k: keyof Query) => params.get(PARAMS[k])
+  const sort = get('sort')
+  return {
+    list: LISTS.some((l) => l.id === get('list')) ? get('list')! : DEFAULT_QUERY.list,
+    q: get('q') ?? '',
+    category: get('category') ?? '',
+    minStars: Number(get('minStars')) || 0,
+    sort: sort && sort in SORTS ? (sort as Sort) : DEFAULT_QUERY.sort,
+  }
+}
+
+export function writeQuery(query: Query): string {
+  const params = new URLSearchParams()
+  for (const k of Object.keys(PARAMS) as (keyof Query)[]) {
+    if (query[k] !== DEFAULT_QUERY[k]) params.set(PARAMS[k], String(query[k]))
+  }
+  const search = params.toString()
+  return search ? `?${search}` : ''
+}
+
+/** Every word must appear somewhere in the name, description, category or author. */
+export function select(payloads: Entry[], query: Query): Entry[] {
+  const words = query.q.toLowerCase().split(/\s+/).filter(Boolean)
+  return payloads
+    .filter((p) => p.crate.list === query.list)
+    .filter((p) => !query.category || p.category === query.category)
+    .filter((p) => p.crate.stars >= query.minStars)
+    .filter((p) => {
+      const text = [p.name, p.description, p.category, p.author].join(' ').toLowerCase()
+      return words.every((w) => text.includes(w))
+    })
+    .sort(SORTS[query.sort].compare)
+}

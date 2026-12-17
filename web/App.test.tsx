@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import type { Entry } from './catalog.ts'
 
-const entry = (id: string, list: string, stars: number, icon_key?: string): Entry => ({
+const entry = (id: string, list: string, stars: number, icon_key?: string, category = 'Tools'): Entry => ({
   id,
   name: id,
   filename: `${id}.elf`,
@@ -12,7 +12,7 @@ const entry = (id: string, list: string, stars: number, icon_key?: string): Entr
   source: `https://github.com/o/${id}`,
   description: `${id} does things`,
   version: 'v1',
-  category: 'Tools',
+  category,
   last_update: '2026-12-01',
   ...(icon_key && { icon_key }),
   crate: { list, stars, last_commit: '2026-12-01' },
@@ -25,6 +25,7 @@ function serve(payloads: Entry[], ok = true) {
 
 afterEach(() => {
   cleanup()
+  history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
 })
 
@@ -56,4 +57,35 @@ it('says so when the catalog fails to load', async () => {
   serve([], false)
   render(<App />)
   expect(await screen.findByRole('alert')).toBeTruthy()
+})
+
+const names = () => screen.queryAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+
+it('narrows the list as you type and keeps the search in the URL', async () => {
+  serve([entry('ftpsrv', 'curated', 300, undefined, 'Networking'), entry('haul', 'curated', 122)])
+  render(<App />)
+  await screen.findByText('ftpsrv')
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search payloads' }), { target: { value: 'FTP' } })
+  expect(names()).toEqual(['ftpsrv'])
+  expect(location.search).toBe('?q=FTP')
+})
+
+it('opens with the filters and sort from the URL', async () => {
+  history.replaceState(null, '', '/?cat=Tools&sort=name')
+  serve([entry('zeta', 'curated', 900), entry('alpha', 'curated', 60), entry('ftpsrv', 'curated', 300, undefined, 'Networking')])
+  render(<App />)
+  await screen.findByText('alpha')
+  expect(names()).toEqual(['alpha', 'zeta'])
+  expect(screen.getByRole('button', { name: 'Tools' }).getAttribute('aria-pressed')).toBe('true')
+})
+
+it('offers to clear filters when nothing matches', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  await screen.findByText('haul')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Minimum stars' }), { target: { value: '500' } })
+  expect(names()).toEqual([])
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(names()).toEqual(['haul'])
+  expect(location.search).toBe('')
 })
