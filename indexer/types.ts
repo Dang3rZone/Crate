@@ -19,4 +19,18 @@ export interface Catalog {
   payloads: Payload[]
 }
 
-export type Entry = Payload & { stars: number }
+export interface Repo {
+  stars: number
+  lastCommit: string
+}
+
+export interface List {
+  id: string
+  name: string
+  file: string
+  minStars: number
+  activeDays: number
+}
+
+/** Crate's own fields live under `crate`, so a source strips them with one key. */
+export type Entry = Payload & { crate: { list: string; stars: number; last_commit: string } }

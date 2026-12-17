@@ -1,10 +1,11 @@
-import type { Entry, Payload } from './types.ts'
+import type { Entry, List, Payload, Repo } from './types.ts'
 
 export function repoKey(source: string): string | undefined {
   const m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(source)
   return m ? `${m[1]}/${m[2].replace(/\.git$/, '')}`.toLowerCase() : undefined
 }
 
+const DAY = 86_400_000
 const parts = (v: string) => v.split(/\D+/).filter(Boolean).map(Number)
 
 function isNewer(a: string, b: string): boolean {
@@ -16,7 +17,7 @@ function isNewer(a: string, b: string): boolean {
   return false
 }
 
-export function build(atlas: Payload[], mirror: Payload[], stars: Map<string, number>, minStars: number) {
+export function build(atlas: Payload[], mirror: Payload[], repos: Map<string, Repo>, lists: List[], now = Date.now()) {
   const byId = new Map<string, Payload>()
   for (const p of [...atlas, ...mirror]) {
     const seen = byId.get(p.id)
@@ -35,14 +36,20 @@ export function build(atlas: Payload[], mirror: Payload[], stars: Map<string, nu
   const kept: Entry[] = []
   const dropped: string[] = []
   for (const p of byId.values()) {
-    const repo = repoKey(p.source)
-    const count = repo ? stars.get(repo) : undefined
-    if (!repo) dropped.push(`${p.id}: no GitHub source`)
-    else if (count === undefined) dropped.push(`${p.id}: repo not found`)
-    else if (count < minStars) dropped.push(`${p.id}: ${count} stars`)
+    const key = repoKey(p.source)
+    const repo = key && repos.get(key)
+    if (!key) dropped.push(`${p.id}: no GitHub source`)
+    else if (!repo) dropped.push(`${p.id}: repo not found`)
     else {
-      const icon_key = iconById.get(p.id) ?? iconByRepo.get(repo)
-      kept.push({ ...p, last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), stars: count })
+      const days = (now - Date.parse(repo.lastCommit)) / DAY
+      const list = lists.find((l) => repo.stars >= l.minStars && days <= l.activeDays)
+      const last_commit = repo.lastCommit.slice(0, 10)
+      if (!list) dropped.push(`${p.id}: ${repo.stars} stars, last commit ${last_commit}`)
+      else {
+        const icon_key = iconById.get(p.id) ?? iconByRepo.get(key)
+        const crate = { list: list.id, stars: repo.stars, last_commit }
+        kept.push({ ...p, last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
+      }
     }
   }
   kept.sort((a, b) => a.id.localeCompare(b.id))
