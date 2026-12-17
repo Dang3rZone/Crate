@@ -27,6 +27,7 @@ afterEach(() => {
   cleanup()
   history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 it('shows the Crate list first, most stars first', async () => {
@@ -97,4 +98,12 @@ it('stamps each card with its list', async () => {
   expect(container.querySelector('.stamp')?.textContent).toBe('Crate')
   fireEvent.click(screen.getByRole('tab', { name: 'Needs love' }))
   expect(container.querySelector('.stamp')?.className).toContain('stamp-love')
+})
+
+it('keeps the store up when one payload is broken', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  serve([entry('good', 'curated', 900), { ...entry('broken', 'curated', 60), name: undefined as unknown as string }])
+  render(<App />)
+  expect(await screen.findByText('good')).toBeTruthy()
+  expect(names()).toEqual(['good'])
 })
