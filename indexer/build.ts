@@ -23,9 +23,14 @@ const REQUIRED = ['id', 'name', 'filename', 'url', 'source', 'version', 'last_up
 const isValid = (p: Payload) =>
   REQUIRED.every((k) => typeof p[k] === 'string' && p[k]) && (p.checksum === undefined || /^[0-9a-f]{64}$/i.test(p.checksum))
 
-/** Some sources leave out ids, so they get one from the name, shaped like Payload Manager's ids. */
+/**
+ * Some sources leave out ids, so they get one from the name, shaped like Payload Manager's ids.
+ * "stable" is dropped, so "ps5upload (stable)" meets the "ps5upload" other sources list and the newer one wins.
+ */
 const withId = (p: Payload): Payload =>
-  p.id || typeof p.name !== 'string' ? p : { ...p, id: p.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') }
+  p.id || typeof p.name !== 'string'
+    ? p
+    : { ...p, id: p.name.toLowerCase().replace(/\bstable\b/g, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') }
 
 /** A download that comes from the releases of the same repo the stars were counted on. */
 const fromOwnRelease = (p: Payload) =>

@@ -121,6 +121,15 @@ describe('build', () => {
     expect(dropped).toEqual(['haul-stable: same file as haul'])
   })
 
+  it('merges a stable entry without an id with the same payload listed elsewhere, newer version first', () => {
+    const { kept } = run(
+      [payload({ version: 'v2.1.0', checksum: 'a'.repeat(64) })],
+      [],
+      [payload({ id: '', name: 'Haul (stable)', version: 'v2.2.0', checksum: 'b'.repeat(64) }), payload({ id: '', name: 'Haul (Lite, stable)' })],
+    )
+    expect(kept.map((p) => [p.id, p.version])).toEqual([['haul', 'v2.2.0'], ['haul-lite', 'v2.1.0']])
+  })
+
   it('names entries without an id after their name and accepts a missing checksum', () => {
     const { kept } = run([], [], [payload({ id: '', name: 'Haul Lite!' })])
     expect(kept.map((p) => [p.id, p.checksum])).toEqual([['haul-lite', undefined]])
