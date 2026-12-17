@@ -8,7 +8,7 @@ export interface Payload {
   description: string
   version: string
   category: string
-  checksum: string
+  checksum?: string
   last_update: string
   icon_key?: string
 }
@@ -16,6 +16,14 @@ export interface Payload {
 export interface Catalog {
   name: string
   icons_url?: string
+  payloads: Payload[]
+}
+
+export interface Source {
+  id: string
+  url: string
+  /** Trusted sources may host downloads anywhere. Others must link their repo's own releases. */
+  trusted?: boolean
   payloads: Payload[]
 }
 
