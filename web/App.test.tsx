@@ -89,3 +89,12 @@ it('offers to clear filters when nothing matches', async () => {
   expect(names()).toEqual(['haul'])
   expect(location.search).toBe('')
 })
+
+it('stamps each card with its list', async () => {
+  serve([entry('big', 'curated', 900), entry('fresh', 'love', 5)])
+  const { container } = render(<App />)
+  await screen.findByText('big')
+  expect(container.querySelector('.stamp')?.textContent).toBe('Crate')
+  fireEvent.click(screen.getByRole('tab', { name: 'Needs love' }))
+  expect(container.querySelector('.stamp')?.className).toContain('stamp-love')
+})

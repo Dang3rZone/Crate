@@ -93,6 +93,10 @@ describe('build', () => {
     })
   })
 
+  it('files entries without a category under Other', () => {
+    expect(run([payload({ category: undefined as unknown as string })]).kept[0].category).toBe('Other')
+  })
+
   it('cuts last_update to the date Payload Manager expects', () => {
     expect(run([payload({})]).kept[0].last_update).toBe('2026-12-17')
   })
