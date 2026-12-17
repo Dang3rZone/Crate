@@ -1,0 +1,47 @@
+# Crate
+
+A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists the community already uses, removes the repeats and keeps the payloads people actually trust. You add it to Payload Manager once and it stays up to date on its own.
+
+## Add Crate to Payload Manager
+
+1. Open Payload Manager and go to Settings, Manage Sources.
+2. Press Add Source and paste one of these:
+   * Crate, the main list: `https://dang3rzone.github.io/Crate/payloads.json`
+   * Crate: needs love, small payloads still being worked on: `https://dang3rzone.github.io/Crate/love.json`
+3. Press Add.
+
+You can add both. Payload Manager downloads, checks and updates the payloads as usual.
+
+## How payloads are picked
+
+Crate doesn't pick payloads by hand. Every day it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. Nobody gets in or out because of who they are.
+
+**Sources**, in this order:
+
+| Source | Trusted |
+| --- | --- |
+| Payloads atlas | Yes |
+| Payload Manager's official mirror | Yes |
+| PS5LinkCentralizer | No |
+| PS5 Payloads Repo by TheWizWiki | No |
+
+The two trusted sources are the lists Payload Manager users already rely on. Entries from the other sources only count when their download is a release of the same GitHub repo the stars are counted on. That stops a list from pointing a popular repo's name at some other file. Sources that host their own copies of payloads are left out, because their files can't be checked against the author's release.
+
+**Lists**
+
+* **Crate** takes payloads whose GitHub repo has 50 stars or more. A payload that earned them stays, even when it's finished and nothing new gets added.
+* **Crate: needs love** takes payloads under 50 stars that had a commit in the last 90 days. They are newer or smaller projects that deserve a look and a star.
+
+**Everything else is left out**: payloads without a GitHub repo, repos that no longer exist, small repos nobody worked on in 90 days, entries missing what Payload Manager needs, and the same file listed twice under another name.
+
+## Why isn't a payload listed?
+
+Every run publishes [report.json](https://dang3rzone.github.io/Crate/report.json) with each payload that was left out and the reason. The lists only change with a release of Crate, so what you see is always what the rules above produced.
+
+## Suggest a source or a rule
+
+Crate should reflect what the community needs. If you know a source that should be read, think a rule is wrong, or want a payload looked at, open an issue and say why.
+
+## Credits
+
+The payload lists come from the payloads atlas by lucaszhongsj, Payload Manager's mirror by itsPLK, PS5LinkCentralizer by pedrohti and the PS5 Payloads Repo by TheWizWiki. Stars and activity come from GitHub. The payloads belong to their authors.
