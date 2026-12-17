@@ -7,8 +7,20 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "types": ["node"],
-    "skipLibCheck": true
+    "types": [
+      "node"
+    ],
+    "skipLibCheck": true,
+    "lib": [
+      "es2024",
+      "dom"
+    ],
+    "jsx": "react-jsx"
   },
-  "include": ["indexer"]
+  "include": [
+    "indexer",
+    "web",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ]
 }
