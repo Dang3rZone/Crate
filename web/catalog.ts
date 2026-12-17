@@ -93,3 +93,9 @@ export function select(payloads: Entry[], query: Query): Entry[] {
 
 /** The repo's front page, where GitHub's own Star button is. */
 export const repoUrl = (source: string) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/i.exec(source)?.[0] ?? source
+
+/** The repo owner's GitHub avatar, the fallback icon most payloads already use. */
+export function avatarUrl(source: string): string | undefined {
+  const owner = /^https:\/\/github\.com\/([\w.-]+)\//i.exec(source)?.[1]
+  return owner && `https://github.com/${owner}.png?size=96`
+}
