@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card } from './Card.tsx'
+import { Safe } from './Safe.tsx'
 import { type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
@@ -73,7 +74,9 @@ export function App() {
       )}
       <section className="grid" role="tabpanel">
         {shown.map((p) => (
-          <Card key={p.id} payload={p} icon={p.icon_key && catalog?.icons[p.icon_key]} />
+          <Safe key={p.id}>
+            <Card payload={p} icon={p.icon_key && catalog?.icons[p.icon_key]} />
+          </Safe>
         ))}
       </section>
     </main>

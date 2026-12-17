@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { unifyCategories } from './categories.ts'
 import type { Entry, List, Payload, Repo, Source } from './types.ts'
 
 export function repoKey(source: string): string | undefined {
@@ -92,12 +93,11 @@ export function build(sources: Source[], repos: Map<string, Repo>, lists: List[]
       else {
         const icon_key = iconById.get(p.id) ?? iconByRepo.get(key)
         const crate = { list: list.id, stars: repo.stars, last_commit }
-        kept.push({ ...p, category: p.category || 'Other', last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
+        kept.push({ ...p, last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
       }
     }
   }
-  kept.sort((a, b) => a.id.localeCompare(b.id))
-  return { kept, dropped }
+  return { kept: unifyCategories(kept).sort((a, b) => a.id.localeCompare(b.id)), dropped }
 }
 
 /** What a run did, published next to the catalog so anyone can see why a payload is in or out. */

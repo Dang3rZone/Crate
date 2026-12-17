@@ -93,8 +93,14 @@ describe('build', () => {
     })
   })
 
-  it('files entries without a category under Other', () => {
-    expect(run([payload({ category: undefined as unknown as string })]).kept[0].category).toBe('Other')
+  it('gives each category one spelling: Other when missing, known typos fixed, case and spaces ignored', () => {
+    const { kept } = run([
+      payload({ id: 'a', category: undefined as unknown as string }),
+      payload({ id: 'b', category: 'Hmebrew' }),
+      payload({ id: 'c', category: 'Utilities & Tools' }),
+      payload({ id: 'd', category: ' utilities & tools ' }),
+    ])
+    expect(kept.map((p) => p.category)).toEqual(['Other', 'Homebrew', 'Utilities & Tools', 'Utilities & Tools'])
   })
 
   it('cuts last_update to the date Payload Manager expects', () => {
