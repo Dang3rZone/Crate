@@ -42,16 +42,17 @@ export type Sort = keyof typeof SORTS
 
 export interface Query {
   list: string
+  open: string
   q: string
   category: string
   minStars: number
   sort: Sort
 }
 
-export const DEFAULT_QUERY: Query = { list: LISTS[0].id, q: '', category: '', minStars: 0, sort: 'stars' }
+export const DEFAULT_QUERY: Query = { list: LISTS[0].id, open: '', q: '', category: '', minStars: 0, sort: 'stars' }
 
 // The query lives in the URL, so a search can be shared. Defaults are left out to keep links short.
-const PARAMS = { list: 'list', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const
+const PARAMS = { list: 'list', open: 'p', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const
 
 export function readQuery(search: string): Query {
   const params = new URLSearchParams(search)
@@ -59,6 +60,7 @@ export function readQuery(search: string): Query {
   const sort = get('sort')
   return {
     list: LISTS.some((l) => l.id === get('list')) ? get('list')! : DEFAULT_QUERY.list,
+    open: get('open') ?? '',
     q: get('q') ?? '',
     category: get('category') ?? '',
     minStars: Number(get('minStars')) || 0,
@@ -88,3 +90,6 @@ export function select(payloads: Entry[], query: Query): Entry[] {
     })
     .sort(SORTS[query.sort].compare)
 }
+
+/** The repo's front page, where GitHub's own Star button is. */
+export const repoUrl = (source: string) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/i.exec(source)?.[0] ?? source

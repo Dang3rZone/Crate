@@ -107,3 +107,24 @@ it('keeps the store up when one payload is broken', async () => {
   expect(await screen.findByText('good')).toBeTruthy()
   expect(names()).toEqual(['good'])
 })
+
+it('opens a payload from its name, with a link to star it, and closes on Escape', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  fireEvent.click(await screen.findByRole('link', { name: 'haul' }))
+  const sheet = screen.getByRole('dialog', { name: 'haul' })
+  expect(sheet.textContent).toContain('haul does things')
+  expect(screen.getByRole('link', { name: '★ Star on GitHub' }).getAttribute('href')).toBe('https://github.com/o/haul')
+  expect(location.search).toBe('?p=haul')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' }))
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(location.search).toBe('')
+})
+
+it('opens the payload a shared link points to', async () => {
+  history.replaceState(null, '', '/?p=haul')
+  serve([entry('haul', 'curated', 122), entry('other', 'curated', 60)])
+  render(<App />)
+  expect(await screen.findByRole('dialog', { name: 'haul' })).toBeTruthy()
+})
