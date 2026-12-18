@@ -1,5 +1,8 @@
-Crate 0.4.1 by Dang3rZone
+Crate 0.5.0 by Dang3rZone
 
-Links to the store now say what it is.
+Make your own list. One URL in Payload Manager with only the payloads you picked, always current.
 
-- Share the store in a chat or a post and it shows the Crate logo with a short description.
+- Press Add to my list on any payload, then add the URL from the My list tab to Payload Manager once.
+- Change the list whenever you like. The URL stays the same and your PS5 picks up changes within a few hours, or right away after Clear Cache.
+- Keep the private edit link to change your list from another device or after clearing your browser.
+- No accounts. The payloads always come from the Crate catalog.

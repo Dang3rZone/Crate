@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (18 Dec 2026)
+
+- Limits for personal lists (#16)
+- My list in the store (#15)
+- Personal lists served as Payload Manager sources (#14)
+
 ## 0.4.1 (18 Dec 2026)
 
 - Link preview for the store
