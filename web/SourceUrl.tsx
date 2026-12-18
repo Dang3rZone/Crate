@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { t } from './i18n.ts'
 
 export function SourceUrl({ label, about, url }: { label: string; about: string; url: string }) {
   const [copied, setCopied] = useState(false)
@@ -16,7 +17,7 @@ export function SourceUrl({ label, about, url }: { label: string; about: string;
       <div className="copy">
         <input ref={input} id={id} readOnly value={url} onFocus={(e) => e.target.select()} />
         <button className="button" onClick={copy}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('Copied') : t('Copy')}
         </button>
       </div>
     </div>

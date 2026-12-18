@@ -6,7 +6,7 @@ A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists
 
 ## Add Crate to Payload Manager
 
-You choose in [the store](https://dang3rzone.github.io/Crate/) on your phone or PC, and Payload Manager does the rest on the PS5.
+You choose in [the store](https://dang3rzone.github.io/Crate/) on your phone or PC, and Payload Manager does the rest on the PS5. The store is in English, or in Spanish when that's your browser's first language. Payload descriptions stay as their authors wrote them.
 
 1. Copy one of these:
    * Crate, the main list: `https://dang3rzone.github.io/Crate/payloads.json`

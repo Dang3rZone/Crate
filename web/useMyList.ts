@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n.ts'
 
 const API = 'https://crate.dang3rzone.workers.dev/'
 const KEY = 'crate-list'
@@ -56,7 +57,7 @@ export function useMyList() {
       if (code) history.replaceState(null, '', location.pathname + location.search)
       const other = code && code !== mine.code ? { code, token } : undefined
       if (other) {
-        if (mine.ids.length && !confirm('This link opens another list. Replace the one in this browser?')) return
+        if (mine.ids.length && !confirm(t('This link opens another list. Replace the one in this browser?'))) return
       } else if (!mine.code || mine.pending || Date.now() - mine.changed < SETTLED) return
       try {
         const { payloads } = await call<{ payloads: { id: string }[] }>(`${other?.code ?? mine.code}.json`)

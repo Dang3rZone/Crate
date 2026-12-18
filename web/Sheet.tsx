@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { t } from './i18n.ts'
 
 interface SheetProps {
   label: string
@@ -42,7 +43,7 @@ export function Sheet({ label, onClose, children }: SheetProps) {
   return (
     <div className="backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={sheet} className="sheet" role="dialog" aria-modal="true" aria-label={label}>
-        <button ref={closeButton} className="close" aria-label="Close" onClick={onClose}>
+        <button ref={closeButton} className="close" aria-label={t('Close')} onClick={onClose}>
           ✕
         </button>
         {children}

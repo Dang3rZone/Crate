@@ -2,6 +2,7 @@ import { type CSSProperties, useState } from 'react'
 import { latest } from '../indexer/latest.ts'
 import { type Entry, LISTS, initials } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
+import { t } from './i18n.ts'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
 // Each passes AA with paper text on it.
@@ -37,13 +38,13 @@ export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps)
   return (
     <div className="parcel">
       <p className="slip" aria-hidden="true">
-        File: {payload.filename}
+        {t('File')}: {payload.filename}
       </p>
       <article className="card">
         <span className="tape" style={{ '--tape': tapeColor(payload.category) } as CSSProperties}>
           {payload.category}
         </span>
-        <span className={`stamp stamp-${payload.crate.list}`}>{list?.label}</span>
+        <span className={`stamp stamp-${payload.crate.list}`}>{list && t(list.label)}</span>
         <div className="head">
           <Icon name={payload.name} src={icon} />
           <div className="title">
@@ -68,9 +69,11 @@ export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps)
           <span>
             <span aria-hidden="true">★ </span>
             {payload.crate.stars}
-            <span className="sr-only"> stars</span>
+            <span className="sr-only"> {t('stars')}</span>
           </span>
-          <span>{isNew ? 'New' : 'Updated'} {date}</span>
+          <span>
+            {t(isNew ? 'New' : 'Updated')} {date}
+          </span>
         </p>
       </article>
     </div>

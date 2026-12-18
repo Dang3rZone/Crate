@@ -1,0 +1,96 @@
+/**
+ * The store in Spanish, keyed by the English text. Payload Manager's own screens (Settings, Manage Sources,
+ * Add Source, Get Payloads) keep their English names, since that's what the console shows.
+ */
+export const ES: Record<string, string> = {
+  // Header and filters
+  'by Dang3rZone': 'por Dang3rZone',
+  '+ Add to Payload Manager': '+ Añadir a Payload Manager',
+  Lists: 'Listas',
+  'Find payloads here, add a list once, and Payload Manager installs and updates them on your PS5.':
+    'Encuentra payloads aquí, añade una lista una vez y Payload Manager los instala y actualiza en tu PS5.',
+  'Search payloads': 'Buscar payloads',
+  'What do you need?': '¿Qué necesitas?',
+  All: 'Todas',
+  'Minimum stars': 'Estrellas mínimas',
+  'Any stars': 'Cualquier número de estrellas',
+  '{n}+ stars': '{n}+ estrellas',
+  'Sort by': 'Ordenar por',
+  'Most stars': 'Más estrellas',
+  'Recently updated': 'Actualizados hace poco',
+  Name: 'Nombre',
+
+  // Lists and tabs
+  Essentials: 'Imprescindibles',
+  Crate: 'Crate',
+  'Needs love': 'Necesita cariño',
+  "What's new": 'Novedades',
+  'My list': 'Mi lista',
+  'A starter set picked by Dang3rZone': 'Un set inicial elegido por Dang3rZone',
+  'Payloads with 50 stars or more': 'Payloads con 50 estrellas o más',
+  'Smaller payloads still being worked on': 'Payloads más pequeños que siguen en desarrollo',
+
+  // Results and messages
+  'Loading payloads…': 'Cargando payloads…',
+  '{n} payloads': '{n} payloads',
+  'Nothing matches.': 'No hay resultados.',
+  'Clear filters': 'Quitar filtros',
+  'Follow in a feed reader': 'Seguir en un lector de feeds',
+  "The catalog couldn't be loaded. Try again in a moment.": 'No se pudo cargar el catálogo. Vuelve a intentarlo en un momento.',
+  "That edit link couldn't be opened. Try it again in a moment.": 'No se pudo abrir ese enlace de edición. Vuelve a intentarlo en un momento.',
+  'Your list is full. Take a payload off it to save it again.': 'Tu lista está llena. Quita un payload para poder guardarla.',
+  'Too many new lists were made from your network today. Your picks stay in this browser and save when you come back tomorrow, or open your private edit link to use a list you already have.':
+    'Hoy se han creado demasiadas listas desde tu red. Lo que elegiste se queda en este navegador y se guardará cuando vuelvas mañana, o abre tu enlace privado de edición para usar una lista que ya tienes.',
+  "Your list couldn't be saved.": 'No se pudo guardar tu lista.',
+  'Try again': 'Reintentar',
+  'This link opens another list. Replace the one in this browser?': 'Este enlace abre otra lista. ¿Sustituir la de este navegador?',
+
+  // Cards and the payload page
+  File: 'Archivo',
+  stars: 'estrellas',
+  New: 'Nuevo',
+  Updated: 'Actualizado',
+  Version: 'Versión',
+  Author: 'Autor',
+  Stars: 'Estrellas',
+  'Last commit': 'Último commit',
+  'Essential, picked by Dang3rZone:': 'Imprescindible, elegido por Dang3rZone:',
+  'In Crate because its GitHub repo has 50 stars or more.': 'Está en Crate porque su repo de GitHub tiene 50 estrellas o más.',
+  'In Needs love: under 50 stars and still being worked on. A star helps.':
+    'En Necesita cariño: menos de 50 estrellas y sigue en desarrollo. Una estrella ayuda.',
+  '★ Star on GitHub': '★ Dar estrella en GitHub',
+  'What changed in {version}': 'Qué cambió en {version}',
+  'Loading…': 'Cargando…',
+  'No release notes to show here.': 'No hay notas de versión que mostrar aquí.',
+  'See the release on GitHub': 'Ver la versión en GitHub',
+  'Add to my list': 'Añadir a mi lista',
+  'Remove from my list': 'Quitar de mi lista',
+  Close: 'Cerrar',
+
+  // My list
+  'Nothing here yet. Press "Add to my list" on any payload.': 'Aún no hay nada. Pulsa "Añadir a mi lista" en cualquier payload.',
+  'Add it to Payload Manager once, changes follow within a few hours': 'Añádela a Payload Manager una vez, los cambios llegan en pocas horas',
+  'Private edit link': 'Enlace privado de edición',
+  'Opens this list on another device. Keep it safe, anyone who has it can change your list':
+    'Abre esta lista en otro dispositivo. Guárdalo bien, cualquiera que lo tenga puede cambiar tu lista',
+  "Taking a payload off the list doesn't uninstall it from your PS5.": 'Quitar un payload de la lista no lo desinstala de tu PS5.',
+  'Saving…': 'Guardando…',
+  Saved: 'Guardado',
+  Copy: 'Copiar',
+  Copied: 'Copiado',
+
+  // Add to Payload Manager
+  'Add Crate to Payload Manager': 'Añadir Crate a Payload Manager',
+  'You choose here, on your phone or PC. Payload Manager installs and updates the payloads on your PS5.':
+    'Eliges aquí, en tu móvil o PC. Payload Manager instala y actualiza los payloads en tu PS5.',
+  'Copy a list. You can come back for more.': 'Copia una lista. Puedes volver a por más.',
+  'Only the payloads you picked': 'Solo los payloads que elegiste',
+  'On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.':
+    'En la PS5, abre Payload Manager y ve a Settings, Manage Sources. Muestra un código QR y una dirección.',
+  "Scan the code with your phone, or type the address in your PC's browser. Payload Manager opens there.":
+    'Escanea el código con tu móvil o escribe la dirección en el navegador de tu PC. Payload Manager se abre ahí.',
+  'On that page, go to Settings, Manage Sources, press Add Source, paste the URL and press Add.':
+    'En esa página, ve a Settings, Manage Sources, pulsa Add Source, pega la URL y pulsa Add.',
+  'Back on the PS5, the payloads are in Get Payloads. You only do this once per list.':
+    'De vuelta en la PS5, los payloads están en Get Payloads. Solo lo haces una vez por lista.',
+}
