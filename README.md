@@ -19,7 +19,7 @@ The store's What's new tab shows every payload added or updated in the last 30 d
 
 ## How payloads are picked
 
-Crate doesn't pick payloads by hand. Every day it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. Nobody gets in or out because of who they are.
+Apart from two short lists explained below, replaced payloads and Essentials, Crate doesn't pick payloads by hand. Every day it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. Nobody gets in or out because of who they are.
 
 **Sources**, in this order:
 
@@ -38,6 +38,8 @@ The two trusted sources are the lists Payload Manager users already rely on. Ent
 * **Crate: needs love** takes payloads under 50 stars that had a commit in the last 90 days. They are newer or smaller projects that deserve a look and a star.
 
 **Everything else is left out**: payloads without a GitHub repo, repos that no longer exist, small repos nobody worked on in 90 days, entries missing what Payload Manager needs, and the same file listed twice under another name.
+
+**Replaced payloads** are left out too, so nobody has to choose between three versions of the same thing. This is a list kept by hand in [indexer/replaced.ts](indexer/replaced.ts), with what to use instead and why. If you still need one of them, open an issue. A pre-release is left out when the stable version is listed. Payloads that only exist as a beta stay.
 
 ## Essentials
 
