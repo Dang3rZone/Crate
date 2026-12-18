@@ -24,8 +24,18 @@ h1 { margin: 0 auto 0 0; font: 600 2.6rem/1 var(--font-head); letter-spacing: 0.
 h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 
 [role='tablist'] { display: flex; flex-wrap: wrap; gap: 8px; }
-[role='tab'] { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+[role='tab'] { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+[role='tab'] svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tab-essentials { color: var(--copper); }
+.tab-curated { color: var(--crate); }
+.tab-love { color: var(--love); }
 [role='tab'][aria-selected='true'] { background: var(--ink); color: var(--paper); }
+[role='tab'][aria-selected='true'] svg { color: inherit; }
+/* Picked up like a label. Only for a real pointer, since touch leaves the hover on after a tap. */
+@media (hover: hover) {
+  [role='tab']:hover { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 3px 4px 0 var(--rule); }
+}
+[role='tab']:active { transform: none; box-shadow: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .filters input { flex: 1 1 100%; min-height: 48px; padding: 0 14px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); font-size: 1rem; }
@@ -65,7 +75,7 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .slip { transition: none; }
+  .card, .slip, [role='tab'] { transition: none; }
 }
 
 /* The name link covers the whole label, so any press on it opens the payload. */

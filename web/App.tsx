@@ -3,6 +3,7 @@ import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
+import { TabIcon } from './TabIcon.tsx'
 import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
@@ -39,6 +40,7 @@ export function App() {
         <nav role="tablist">
           {TABS.map((l) => (
             <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
+              <TabIcon id={l.id} />
               {l.label}
             </button>
           ))}
