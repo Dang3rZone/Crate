@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { build, keyIcons, repoKey, report } from './build.ts'
+import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { fetchRepos } from './github.ts'
-import type { Catalog, List, Payload, Source } from './types.ts'
+import type { Catalog, Entry, List, Payload, Source } from './types.ts'
 
 // Priority order. The first two are the community catalogs Payload Manager users already rely on.
 const SOURCES: Omit<Source, 'payloads'>[] = [
@@ -46,15 +47,18 @@ async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
 const sources = await Promise.all(SOURCES.map(load))
 const all = sources.flatMap((s) => s.payloads)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
-const { kept, dropped } = build(sources, await fetchRepos(repos, token), LISTS)
+const built = build(sources, await fetchRepos(repos, token), LISTS)
+const { payloads: kept, missing } = markEssentials(built.kept, ESSENTIALS)
+const { dropped } = built
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))
+// A Payload Manager source carries only Payload Manager's fields, so Crate's own go.
+const source = (name: string, payloads: Entry[]) =>
+  JSON.stringify({ name, icons_url: 'icons.json', payloads: payloads.map(({ crate, ...p }) => p) })
 const byList = Map.groupBy(kept, (p) => p.crate.list)
-for (const list of LISTS) {
-  const payloads = (byList.get(list.id) ?? []).map(({ crate, ...p }) => p)
-  await writeFile(`dist/${list.file}`, JSON.stringify({ name: list.name, icons_url: 'icons.json', payloads }))
-}
+for (const list of LISTS) await writeFile(`dist/${list.file}`, source(list.name, byList.get(list.id) ?? []))
+await writeFile('dist/essentials.json', source('Crate: essentials', kept.filter((p) => p.crate.essential)))
 await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
@@ -62,3 +66,4 @@ await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([.
 const counts = LISTS.map((l) => `${l.id} ${byList.get(l.id)?.length ?? 0}`).join(', ')
 console.log(`Kept ${kept.length} of ${all.length} (${counts}), dropped ${dropped.length}:`)
 for (const line of dropped) console.log(`  ${line}`)
+if (missing.length) console.log(`Essentials not in the catalog: ${missing.join(', ')}`)

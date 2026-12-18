@@ -132,7 +132,7 @@ it('opens the payload a shared link points to', async () => {
   expect(await screen.findByRole('dialog', { name: 'haul' })).toBeTruthy()
 })
 
-it('shows both source URLs to add to Payload Manager and copies one', async () => {
+it('shows every source URL to add to Payload Manager and copies one', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   serve([entry('haul', 'curated', 122)])
@@ -140,10 +140,22 @@ it('shows both source URLs to add to Payload Manager and copies one', async () =
   fireEvent.click(await screen.findByRole('button', { name: '+ Add to Payload Manager' }))
   const guide = screen.getByRole('dialog', { name: 'Add Crate to Payload Manager' })
   const urls = [...guide.querySelectorAll('input')].map((i) => i.value)
-  expect(urls).toEqual([`${location.origin}/payloads.json`, `${location.origin}/love.json`])
-  fireEvent.click(screen.getAllByRole('button', { name: 'Copy' })[0])
+  expect(urls).toEqual([`${location.origin}/essentials.json`, `${location.origin}/payloads.json`, `${location.origin}/love.json`])
+  fireEvent.click(screen.getAllByRole('button', { name: 'Copy' })[1])
   expect(writeText).toHaveBeenCalledWith(`${location.origin}/payloads.json`)
   expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy()
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('lists the essentials on their own tab, each with the reason it was picked', async () => {
+  const pick = { ...entry('haul', 'curated', 122), crate: { list: 'curated', stars: 122, last_commit: '2026-12-01', essential: 'Made by Dang3rZone.' } }
+  serve([pick, entry('other', 'curated', 900), entry('fresh', 'love', 5)])
+  render(<App />)
+  await screen.findByText('other')
+  expect(screen.getByRole('tab', { name: 'Crate' }).getAttribute('aria-selected')).toBe('true')
+  fireEvent.click(screen.getByRole('tab', { name: 'Essentials' }))
+  expect(names()).toEqual(['haul'])
+  fireEvent.click(screen.getByRole('link', { name: 'haul' }))
+  expect(screen.getByRole('dialog', { name: 'haul' }).textContent).toContain('picked by Dang3rZone: Made by Dang3rZone.')
 })

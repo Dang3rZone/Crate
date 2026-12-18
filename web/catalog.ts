@@ -8,6 +8,7 @@ export interface Catalog {
 
 // Each list is also a Payload Manager source, published next to the store.
 export const LISTS = [
+  { id: 'essentials', label: 'Essentials', file: 'essentials.json', about: 'A starter set picked by Dang3rZone' },
   { id: 'curated', label: 'Crate', file: 'payloads.json', about: 'Payloads with 50 stars or more' },
   { id: 'love', label: 'Needs love', file: 'love.json', about: 'Smaller payloads still being worked on' },
 ] as const
@@ -34,6 +35,9 @@ export const initials = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join('')
 
+/** Essentials are picked by hand, the other lists come from the payload's stars and activity. */
+export const inList = (p: Entry, list: string) => (list === 'essentials' ? !!p.crate.essential : p.crate.list === list)
+
 export const SORTS = {
   stars: { label: 'Most stars', compare: (a: Entry, b: Entry) => b.crate.stars - a.crate.stars },
   updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => b.last_update.localeCompare(a.last_update) },
@@ -50,7 +54,7 @@ export interface Query {
   sort: Sort
 }
 
-export const DEFAULT_QUERY: Query = { list: LISTS[0].id, open: '', q: '', category: '', minStars: 0, sort: 'stars' }
+export const DEFAULT_QUERY: Query = { list: 'curated', open: '', q: '', category: '', minStars: 0, sort: 'stars' }
 
 // The query lives in the URL, so a search can be shared. Defaults are left out to keep links short.
 const PARAMS = { list: 'list', open: 'p', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const
@@ -82,7 +86,7 @@ export function writeQuery(query: Query): string {
 export function select(payloads: Entry[], query: Query): Entry[] {
   const words = query.q.toLowerCase().split(/\s+/).filter(Boolean)
   return payloads
-    .filter((p) => p.crate.list === query.list)
+    .filter((p) => inList(p, query.list))
     .filter((p) => !query.category || p.category === query.category)
     .filter((p) => p.crate.stars >= query.minStars)
     .filter((p) => {
