@@ -41,6 +41,11 @@ export function PayloadSheet({ payload, icon, onClose }: { payload: Entry; icon?
             </div>
           ))}
       </dl>
+      {payload.crate.essential && (
+        <p className="note">
+          <strong>Essential, picked by Dang3rZone:</strong> {payload.crate.essential}
+        </p>
+      )}
       <p className="note">{LIST_NOTES[payload.crate.list]}</p>
       <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
         ★ Star on GitHub

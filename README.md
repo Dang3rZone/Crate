@@ -8,9 +8,10 @@ A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists
 2. Press Add Source and paste one of these:
    * Crate, the main list: `https://dang3rzone.github.io/Crate/payloads.json`
    * Crate: needs love, small payloads still being worked on: `https://dang3rzone.github.io/Crate/love.json`
+   * Crate: essentials, a starter set picked by Dang3rZone: `https://dang3rzone.github.io/Crate/essentials.json`
 3. Press Add.
 
-You can add both. Payload Manager downloads, checks and updates the payloads as usual.
+You can add more than one. Payload Manager downloads, checks and updates the payloads as usual.
 
 ## How payloads are picked
 
@@ -33,6 +34,10 @@ The two trusted sources are the lists Payload Manager users already rely on. Ent
 * **Crate: needs love** takes payloads under 50 stars that had a commit in the last 90 days. They are newer or smaller projects that deserve a look and a star.
 
 **Everything else is left out**: payloads without a GitHub repo, repos that no longer exist, small repos nobody worked on in 90 days, entries missing what Payload Manager needs, and the same file listed twice under another name.
+
+## Essentials
+
+Essentials is the one list Crate doesn't build by its rules. It's a short starter set picked by Dang3rZone for someone who just jailbroke, at most 8 payloads, each with the reason it's there. Haul is in it and it's Dang3rZone's own project, so take that pick with that in mind. The picks live in [indexer/essentials.ts](indexer/essentials.ts), and you can suggest a change with an issue like anything else.
 
 ## Why isn't a payload listed?
 

@@ -3,7 +3,7 @@ import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
-import { avatarUrl, type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
+import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -22,7 +22,7 @@ export function App() {
   }, [query])
 
   const payloads = catalog?.payloads ?? []
-  const categories = [...new Set(payloads.filter((p) => p.crate.list === query.list).map((p) => p.category))].sort()
+  const categories = [...new Set(payloads.filter((p) => inList(p, query.list)).map((p) => p.category))].sort()
   const shown = select(payloads, query)
   const opened = payloads.find((p) => p.id === query.open)
   const iconOf = (p: (typeof payloads)[number]) => (p.icon_key && catalog?.icons[p.icon_key]) || avatarUrl(p.source)
