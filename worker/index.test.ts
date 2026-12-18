@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import worker, { type Env } from './index.ts'
+import { MAX_IDS, MAX_NEW } from './limits.ts'
 
 const entry = (id: string) => ({ id, url: `https://github.com/x/${id}`, crate: { list: 'curated', stars: 100, last_commit: '2026-12-01' } })
 const catalog = (...ids: string[]) => vi.stubGlobal('fetch', async () => Response.json({ payloads: ids.map(entry) }))
@@ -11,12 +12,12 @@ beforeEach(() => {
   catalog('haul', 'nanodns')
 })
 
-const send = (method: string, path: string, body?: object, token?: string) =>
+const send = (method: string, path: string, body?: object, token?: string, ip = '203.0.113.1') =>
   worker.fetch(
     new Request(`https://crate.test/${path}`, {
       method,
       body: body && JSON.stringify(body),
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: { 'CF-Connecting-IP': ip, ...(token && { Authorization: `Bearer ${token}` }) },
     }),
     env,
   )
@@ -64,6 +65,26 @@ it('never answers with an empty list when the catalog fails', async () => {
 it('refuses unknown lists and bodies without ids', async () => {
   expect((await send('GET', '000000000000.json')).status).toBe(404)
   expect((await send('POST', '', { ids: 'haul' })).status).toBe(400)
+})
+
+it('refuses a list bigger than the limit', async () => {
+  const ids = Array.from({ length: MAX_IDS + 1 }, () => 'haul')
+  expect((await send('POST', '', { ids })).status).toBe(413)
+  const { code, token } = await create('haul')
+  expect((await send('PUT', `${code}.json`, { ids }, token)).status).toBe(413)
+  expect((await send('PUT', `${code}.json`, { ids: ids.slice(1) }, token)).status).toBe(200)
+})
+
+it('limits new lists per address and day, but not edits', async () => {
+  const { code, token } = await create('haul')
+  for (let i = 1; i < MAX_NEW; i++) await create('haul')
+  expect((await send('POST', '', { ids: [] })).status).toBe(429)
+  expect((await send('POST', '', { ids: [] }, undefined, '203.0.113.2')).status).toBe(200)
+  expect((await send('PUT', `${code}.json`, { ids: ['nanodns'] }, token)).status).toBe(200)
+
+  vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ['Date'] })
+  expect((await send('POST', '', { ids: [] })).status).toBe(200)
+  vi.useRealTimers()
 })
 
 it('takes edits from the store and refuses other sites', async () => {

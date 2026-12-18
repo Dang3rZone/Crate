@@ -25,6 +25,8 @@ Press "Add to my list" on the payloads you want, then add the URL from the My li
 
 There are no accounts. A small [Worker](worker/index.ts) keeps the ids you picked and a hash of your edit token, and the payloads always come from Crate's catalog. The token stays in your browser, so keep the private edit link if you want to change the list from another device or after clearing your browser.
 
+A list holds up to 200 payloads, and one network can make up to 10 new lists a day. Editing a list you have doesn't count. To count new lists the Worker keeps a hash of your address for two days, never the address itself.
+
 ## See what's new
 
 The store's What's new tab shows every payload added or updated in the last 30 days. To get the same in a feed reader, add `https://dang3rzone.github.io/Crate/feed.xml`.

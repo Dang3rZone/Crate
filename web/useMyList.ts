@@ -32,16 +32,20 @@ function write(list: Saved) {
   } catch {}
 }
 
+/** Why a save failed: the Worker's limits, or anything else (offline, a server error). */
+export type SaveError = 'full' | 'many' | 'save'
+const LIMITS: Record<number, SaveError> = { 413: 'full', 429: 'many' }
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(API + path, init)
-  if (!res.ok) throw new Error(`${path}: ${res.status}`)
+  if (!res.ok) throw new Error(`${path}: ${res.status}`, { cause: res.status })
   return res.json() as Promise<T>
 }
 
 /** The visitor's own list. This browser keeps a copy and the edit token, the Worker serves it to Payload Manager. */
 export function useMyList() {
   const [list, setList] = useState(read)
-  const [error, setError] = useState<'save' | 'open'>()
+  const [error, setError] = useState<SaveError | 'open'>()
   const busy = useRef(false)
 
   // Opens the list from an edit link, or picks up changes made on another device.
@@ -79,8 +83,8 @@ export function useMyList() {
         ? await call(`${code}.json`, { method: 'PUT', body, headers: { Authorization: `Bearer ${token}` } }).then(() => ({ code, token }))
         : await call<{ code: string; token: string }>('', { method: 'POST', body })
       setList((l) => (l.code === code ? { ...l, code: key.code, token: key.token, pending: l.ids !== ids } : l))
-    } catch {
-      setError('save')
+    } catch (e) {
+      setError(LIMITS[(e as Error).cause as number] ?? 'save')
     }
     busy.current = false
   }
