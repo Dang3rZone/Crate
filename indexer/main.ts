@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { build, keyIcons, repoKey, report } from './build.ts'
+import { readCommunity } from './community.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
@@ -53,14 +54,18 @@ async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
 // First seen dates only live in the published seen.json, so a failed read stops the run instead of making every payload new.
 // The oldest ones say 2026-10-30, which means that day or earlier.
 const known = await getJson<Record<string, string>>(SEEN)
-const sources = await Promise.all(SOURCES.map(load))
+const community = await readCommunity('community', token)
+const sources = [
+  ...(await Promise.all(SOURCES.map(load))),
+  { id: 'community', url: 'https://github.com/Dang3rZone/Crate/tree/main/community', payloads: community.payloads },
+]
 const all = sources.flatMap((s) => s.payloads)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
 const built = build(sources, await fetchRepos(repos, token), LISTS)
 const current = dropReplaced(built.kept, REPLACED)
 const { payloads, missing } = markEssentials(current.payloads, ESSENTIALS)
 const { payloads: kept, seen } = markSeen(payloads, known)
-const dropped = [...built.dropped, ...current.dropped]
+const dropped = [...community.dropped, ...built.dropped, ...current.dropped]
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))

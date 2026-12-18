@@ -35,8 +35,11 @@ Apart from two short lists explained below, replaced payloads and Essentials, Cr
 | Payload Manager's official mirror | Yes |
 | PS5LinkCentralizer | No |
 | PS5 Payloads Repo by TheWizWiki | No |
+| [Community payloads](community), added through Crate | No |
 
 The two trusted sources are the lists Payload Manager users already rely on. Entries from the other sources only count when their download is a release of the same GitHub repo the stars are counted on. That stops a list from pointing a popular repo's name at some other file. Sources that host their own copies of payloads are left out, because their files can't be checked against the author's release.
+
+Community payloads are the ones people send in. The repo has to be at least 30 days old, and Dang3rZone looks at each payload before it goes in, to keep malware out. Nobody checks every new release after that. From there they follow the same rules as the rest.
 
 **Lists**
 
@@ -53,11 +56,11 @@ Essentials is the one list Crate doesn't build by its rules. It's a short starte
 
 ## Why isn't a payload listed?
 
-Every run publishes [report.json](https://dang3rzone.github.io/Crate/report.json) with each payload that was left out and the reason. The lists only change with a release of Crate, so what you see is always what the rules above produced.
+Every run publishes [report.json](https://dang3rzone.github.io/Crate/report.json) with each payload that was left out and the reason. The rules only change with a release of Crate, so what you see is always what the rules above produced.
 
 ## Suggest a payload, a source or a rule
 
-Crate should reflect what the community needs. If a payload is missing, yours or someone else's, [fill in this form](https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml). It follows the same rules as every other payload. If you know a source that should be read or think a rule is wrong, open an issue and say why.
+Crate should reflect what the community needs. If a payload is missing, yours or someone else's, [fill in this form](https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml). It follows the same rules as every other payload. You can also [add it yourself](community/README.md) with a pull request. If you know a source that should be read or think a rule is wrong, open an issue and say why.
 
 ## Credits
 
