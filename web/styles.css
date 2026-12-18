@@ -6,6 +6,8 @@
   --muted: #5b544a;
   --rule: #1c1a1733;
   --copper: #9a4f12;
+  /* Copper text needs a little more ink to stay readable on kraft (AA 4.5:1). */
+  --copper-text: #8f4911;
   --crate: #1f6b3a;
   --love: #a8322a;
   --radius: 2px;
@@ -18,6 +20,9 @@ body { margin: 0; background: var(--kraft); color: var(--ink); font: 0.95rem/1.5
 main { max-width: 1680px; margin: 0 auto; padding: 24px 16px 48px; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--copper); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: 1; }
+/* Read out, not shown. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 h1 { display: flex; align-items: center; gap: 14px; margin: 0 auto 0 0; font: 600 2.6rem/1 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -45,7 +50,7 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .chips button { min-height: 36px; padding: 0 10px; border: 2px solid var(--ink); border-radius: var(--radius); background: transparent; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
 .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .count { margin: 16px 0 0; color: var(--muted); font-size: 0.85rem; }
-.link { padding: 0; border: 0; background: none; color: var(--copper); text-decoration: underline; cursor: pointer; }
+.link { padding: 0; border: 0; background: none; color: var(--copper-text); text-decoration: underline; cursor: pointer; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 48px 20px; margin-top: 24px; }
 
@@ -54,7 +59,7 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .card { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; padding: 22px 16px 14px; border: 2px dashed var(--ink); border-radius: var(--radius); background: var(--paper); box-shadow: 3px 3px 0 var(--rule); transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .parcel:hover .card { transform: translateY(-3px); box-shadow: 5px 6px 0 var(--rule); }
 .tape { position: absolute; top: -11px; left: 12px; padding: 2px 8px; background: var(--tape); color: var(--paper); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-2deg); }
-.stamp { position: absolute; top: 12px; right: 12px; padding: 1px 6px; border: 2px solid currentColor; border-radius: var(--radius); font: 600 0.75rem/1.3 var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-3deg); opacity: 0.85; }
+.stamp { position: absolute; top: 12px; right: 12px; padding: 1px 6px; border: 2px solid currentColor; border-radius: var(--radius); font: 600 0.75rem/1.3 var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-3deg); }
 .stamp-curated { color: var(--crate); }
 .stamp-love { color: var(--love); }
 .head { display: flex; align-items: center; gap: 14px; padding-right: 92px; }
@@ -98,7 +103,7 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .sheet dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 0.85rem; }
 /* Notes keep the author's line breaks. */
 .sheet h3 { margin: 24px 0 8px; font: 600 1.1rem/1.2 var(--font-head); letter-spacing: 0.02em; }
-.sheet section a { color: var(--copper); font-size: 0.85rem; }
+.sheet section a { color: var(--copper-text); font-size: 0.85rem; }
 .notes { margin: 0 0 12px; overflow-wrap: anywhere; font-size: 0.85rem; white-space: pre-line; }
 .note { color: var(--muted); font-size: 0.8rem; }
 .button { display: inline-flex; justify-content: center; cursor: pointer; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--copper); color: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); }

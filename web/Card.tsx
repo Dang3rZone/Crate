@@ -4,7 +4,8 @@ import { type Entry, LISTS, initials } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
-const TAPES = ['#3f6e8c', '#a8574a', '#5d7a4f', '#8a6d2f', '#6c5a86', '#3f7d78']
+// Each passes AA with paper text on it.
+const TAPES = ['#3f6e8c', '#a8574a', '#58744b', '#8a6d2f', '#6c5a86', '#3c7772']
 
 export function tapeColor(category: string): string {
   let sum = 0
@@ -64,7 +65,11 @@ export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps)
         <p className="description">{payload.description}</p>
         <PickButton name={payload.name} picked={picked} onPick={onPick} />
         <p className="meta">
-          <span aria-label={`${payload.crate.stars} stars`}>★ {payload.crate.stars}</span>
+          <span>
+            <span aria-hidden="true">★ </span>
+            {payload.crate.stars}
+            <span className="sr-only"> stars</span>
+          </span>
           <span>{isNew ? 'New' : 'Updated'} {date}</span>
         </p>
       </article>

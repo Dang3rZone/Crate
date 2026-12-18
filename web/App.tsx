@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type KeyboardEvent, useEffect, useState } from 'react'
 import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { MyList } from './MyList.tsx'
@@ -31,6 +31,16 @@ export function App() {
   const shown = select(payloads, query, mine.ids)
   const opened = payloads.find((p) => p.id === query.open)
   const iconOf = (p: (typeof payloads)[number]) => (p.icon_key && catalog?.icons[p.icon_key]) || avatarUrl(p.source)
+  // Arrow keys move between tabs and open the one they land on. Tab goes on to the search.
+  const moveTab = (e: KeyboardEvent<HTMLElement>) => {
+    const at = TABS.findIndex((t) => t.id === query.list)
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    const tab = TABS[(to + TABS.length) % TABS.length]
+    update({ list: tab.id, category: '' })
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[TABS.indexOf(tab)]?.focus()
+  }
   const pick = (p: (typeof payloads)[number]) => ({ picked: mine.ids.includes(p.id), onPick: () => mine.toggle(p.id) })
 
   return (
@@ -45,9 +55,15 @@ export function App() {
         <button className="button" onClick={() => setAdding(true)}>
           + Add to Payload Manager
         </button>
-        <nav role="tablist">
+        <nav role="tablist" aria-label="Lists" onKeyDown={moveTab}>
           {TABS.map((l) => (
-            <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
+            <button
+              key={l.id}
+              role="tab"
+              aria-selected={l.id === query.list}
+              tabIndex={l.id === query.list ? 0 : -1}
+              onClick={() => update({ list: l.id, category: '' })}
+            >
               <TabIcon id={l.id} />
               {l.label}
             </button>

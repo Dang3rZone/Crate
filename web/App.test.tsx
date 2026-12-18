@@ -246,3 +246,41 @@ it('offers a saved list in the guide and on its tab', async () => {
   fireEvent.click(screen.getByRole('button', { name: '+ Add to Payload Manager' }))
   expect(screen.getByRole('dialog').querySelector('input')?.value).toBe(url)
 })
+
+it('moves between tabs with the arrow keys, with only the open tab in the Tab order', async () => {
+  serve([entry('big', 'curated', 900), entry('fresh', 'love', 5)])
+  render(<App />)
+  await screen.findByText('big')
+  const tabs = screen.getAllByRole('tab')
+  expect(tabs.filter((t) => t.tabIndex === 0)).toEqual([screen.getByRole('tab', { name: 'Crate' })])
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Crate' }), { key: 'ArrowRight' })
+  const love = screen.getByRole('tab', { name: 'Needs love' })
+  expect(love.getAttribute('aria-selected')).toBe('true')
+  expect(document.activeElement).toBe(love)
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['fresh'])
+  fireEvent.keyDown(love, { key: 'End' })
+  expect(document.activeElement).toBe(tabs[tabs.length - 1])
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(tabs[0])
+})
+
+it('keeps Tab inside an open payload', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  fireEvent.click(await screen.findByRole('link', { name: 'haul' }))
+  const close = screen.getByRole('button', { name: 'Close' })
+  fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+  const last = document.activeElement!
+  expect(screen.getByRole('dialog').contains(last)).toBe(true)
+  expect(last).not.toBe(close)
+  fireEvent.keyDown(window, { key: 'Tab' })
+  expect(document.activeElement).toBe(close)
+})
+
+it('reads a card\'s stars as a number of stars', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  const card = (await screen.findByRole('link', { name: 'haul' })).closest('article')!
+  expect(card.querySelector('.meta span')?.textContent).toBe('★ 122 stars')
+  expect(within(card).getByText('★', { exact: false }).getAttribute('aria-hidden')).toBe('true')
+})
