@@ -33,6 +33,9 @@ const withId = (p: Payload): Payload =>
     ? p
     : { ...p, id: p.name.toLowerCase().replace(/\bstable\b/g, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') }
 
+/** Sources write dates as 2026-12-17, as a full timestamp or as 17.12.2026. Payload Manager expects the first. */
+const isoDate = (d: string) => d.replace(/^(\d\d)\.(\d\d)\.(\d{4})$/, '$3-$2-$1').slice(0, 10)
+
 /** A download that comes from the releases of the same repo the stars were counted on. */
 const fromOwnRelease = (p: Payload) =>
   /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\//i.test(p.url) && repoKey(p.url) === repoKey(p.source)
@@ -93,7 +96,7 @@ export function build(sources: Source[], repos: Map<string, Repo>, lists: List[]
       else {
         const icon_key = iconById.get(p.id) ?? iconByRepo.get(key)
         const crate = { list: list.id, stars: repo.stars, last_commit }
-        kept.push({ ...p, last_update: p.last_update.slice(0, 10), ...(icon_key && { icon_key }), crate })
+        kept.push({ ...p, last_update: isoDate(p.last_update), ...(icon_key && { icon_key }), crate })
       }
     }
   }
