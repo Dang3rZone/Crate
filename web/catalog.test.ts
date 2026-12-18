@@ -31,20 +31,19 @@ it('sorts by last update, newest first', () => {
   expect(select(payloads, { ...DEFAULT_QUERY, sort: 'updated' }).map((p) => p.id)).toEqual(['new', 'old'])
 })
 
-it('splits the last 30 days into New and Updated, newest first, with no payload in both', () => {
+it('collects what was added or updated in the last 30 days across every list, newest first', () => {
   vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z') })
   const dated = (id: string, first_seen: string, last_update: string, list = 'curated') =>
     entry(id, { last_update, crate: { list, stars: 100, last_commit: '2026-12-01', first_seen } })
   const payloads = [
-    dated('new-edge', '2026-12-01', '2026-12-01'),
-    dated('new-today', '2026-12-31', '2026-06-01', 'love'),
-    dated('updated-edge', '2026-11-30', '2026-12-01'),
-    dated('updated-today', '2026-10-30', '2026-12-31', 'love'),
+    dated('edge', '2026-12-01', '2026-06-01'),
     dated('quiet', '2026-11-30', '2026-11-30'),
+    dated('updated', '2026-10-30', '2026-12-30', 'love'),
+    dated('added', '2026-12-31', '2026-06-01'),
+    dated('added-then-updated', '2026-12-05', '2026-12-20'),
   ]
-  const ids = (list: string) => select(payloads, { ...DEFAULT_QUERY, list }).map((p) => p.id)
-  expect(ids('new')).toEqual(['new-today', 'new-edge'])
-  expect(ids('updated')).toEqual(['updated-today', 'updated-edge'])
+  const ids = select(payloads, { ...DEFAULT_QUERY, list: 'news' }).map((p) => p.id)
+  expect(ids).toEqual(['added', 'updated', 'added-then-updated', 'edge'])
   vi.useRealTimers()
 })
 

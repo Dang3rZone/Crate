@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { build, keyIcons, repoKey, report } from './build.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
+import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
 import seed from './seed.json' with { type: 'json' }
 import { markSeen } from './seen.ts'
@@ -20,7 +21,8 @@ const LISTS: List[] = [
   { id: 'love', name: 'Crate: needs love', file: 'love.json', minStars: 0, activeDays: 90 },
 ]
 
-const SEEN = 'https://dang3rzone.github.io/Crate/seen.json'
+const SITE = 'https://dang3rzone.github.io/Crate/'
+const SEEN = `${SITE}seen.json`
 
 const token = process.env.GITHUB_TOKEN
 if (!token) throw new Error('GITHUB_TOKEN is required')
@@ -77,6 +79,7 @@ const byList = Map.groupBy(kept, (p) => p.crate.list)
 for (const list of LISTS) await writeFile(`dist/${list.file}`, source(list.name, byList.get(list.id) ?? []))
 await writeFile('dist/essentials.json', source('Crate: essentials', kept.filter((p) => p.crate.essential)))
 await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
+await writeFile('dist/feed.xml', feed(kept, SITE))
 await writeFile('dist/seen.json', JSON.stringify(seen))
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))

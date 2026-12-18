@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from 'react'
+import { latest } from '../indexer/latest.ts'
 import { type Entry, LISTS, initials } from './catalog.ts'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
@@ -24,14 +25,13 @@ export function Icon({ name, src }: { name: string; src?: string }) {
 interface CardProps {
   payload: Entry
   icon?: string
-  /** Shows when the payload was added instead of its last update. */
-  added?: boolean
   href: string
   onOpen: () => void
 }
 
-export function Card({ payload, icon, added, href, onOpen }: CardProps) {
+export function Card({ payload, icon, href, onOpen }: CardProps) {
   const list = LISTS.find((l) => l.id === payload.crate.list)
+  const { date, isNew } = latest(payload)
   return (
     <div className="parcel">
       <p className="slip" aria-hidden="true">
@@ -63,7 +63,7 @@ export function Card({ payload, icon, added, href, onOpen }: CardProps) {
         <p className="description">{payload.description}</p>
         <p className="meta">
           <span aria-label={`${payload.crate.stars} stars`}>★ {payload.crate.stars}</span>
-          <span>{added ? `Added ${payload.crate.first_seen}` : `Updated ${payload.last_update}`}</span>
+          <span>{isNew ? 'New' : 'Updated'} {date}</span>
         </p>
       </article>
     </div>
