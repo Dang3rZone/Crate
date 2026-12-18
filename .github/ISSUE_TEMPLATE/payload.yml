@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for helping people find it. Check [the store](https://dang3rzone.github.io/Crate/) first, it may already be there.
 
-        A payload sent here follows the same rules as every other one. With 50 stars or more it goes in the main list, and with fewer it goes in Needs love if someone worked on it in the last 90 days. Dang3rZone reads every request before anything is added. Crate can't add payloads this way yet, so requests wait here until the next version.
+        A payload sent here follows the same rules as every other one. With 50 stars or more it goes in the main list, and with fewer it goes in Needs love if someone worked on it in the last 90 days. Dang3rZone reads every request before anything is added.
   - type: input
     id: repo
     attributes:

@@ -16,4 +16,4 @@ One file per payload. The file name is the payload's id, like `my-payload.json`:
 * The version, download, date and checksum come from the latest full release on every run, so you never update this file for a new version.
 * The repo has to be at least 30 days old.
 
-Dang3rZone reads every entry before it's merged. If you'd rather not open a pull request, [fill in the form](https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml).
+A check on your pull request marks anything that's missing, and Dang3rZone reads every entry before it's merged. If you'd rather not open a pull request, [fill in the form](https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml).

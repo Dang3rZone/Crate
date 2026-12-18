@@ -46,6 +46,10 @@ export async function resolve(filename: string, text: string, token: string, now
   }
 }
 
+/** The payload in the store that a new entry repeats, by id or by file, so it can't take the place of one people already use. */
+export const findListed = (p: Payload, listed: Payload[]) =>
+  listed.find((l) => l.id === p.id || (p.checksum && l.checksum?.toLowerCase() === p.checksum))
+
 /** Reads every community file. One that fails is left out with the reason, so it can't stop the catalog. */
 export async function readCommunity(dir: string, token: string) {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.json'))
