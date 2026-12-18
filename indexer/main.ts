@@ -6,7 +6,8 @@ import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
 import { markSeen } from './seen.ts'
-import type { Catalog, Entry, List, Payload, Source } from './types.ts'
+import { source } from './source.ts'
+import type { Catalog, List, Payload, Source } from './types.ts'
 
 // Priority order. The first two are the community catalogs Payload Manager users already rely on.
 const SOURCES: Omit<Source, 'payloads'>[] = [
@@ -69,12 +70,9 @@ const dropped = [...community.dropped, ...built.dropped, ...current.dropped]
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))
-// A Payload Manager source carries only Payload Manager's fields, so Crate's own go.
-const source = (name: string, payloads: Entry[]) =>
-  JSON.stringify({ name, icons_url: 'icons.json', payloads: payloads.map(({ crate, ...p }) => p) })
 const byList = Map.groupBy(kept, (p) => p.crate.list)
-for (const list of LISTS) await writeFile(`dist/${list.file}`, source(list.name, byList.get(list.id) ?? []))
-await writeFile('dist/essentials.json', source('Crate: essentials', kept.filter((p) => p.crate.essential)))
+for (const list of LISTS) await writeFile(`dist/${list.file}`, JSON.stringify(source(list.name, byList.get(list.id) ?? [])))
+await writeFile('dist/essentials.json', JSON.stringify(source('Crate: essentials', kept.filter((p) => p.crate.essential))))
 await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
 await writeFile('dist/feed.xml', feed(kept, SITE))
 await writeFile('dist/seen.json', JSON.stringify(seen))
