@@ -16,7 +16,9 @@ export const LISTS = [
 
 // What the feed holds, across every list. It's only a tab in the store, not a Payload Manager source.
 export const NEWS = 'news'
-export const TABS = [...LISTS, { id: NEWS, label: "What's new" }] as const
+/** The visitor's own list, see useMyList. */
+export const MINE = 'mine'
+export const TABS = [...LISTS, { id: NEWS, label: "What's new" }, { id: MINE, label: 'My list' }] as const
 
 async function json<T>(file: string): Promise<T> {
   const res = await fetch(file)
@@ -40,8 +42,9 @@ export const initials = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join('')
 
-/** Essentials are picked by hand, What's new goes by date, the other lists come from the payload's stars and activity. */
-export function inList(p: Entry, list: string): boolean {
+/** Essentials are picked by hand, My list by the visitor, What's new goes by date, the other lists come from the payload's stars and activity. */
+export function inList(p: Entry, list: string, mine: string[] = []): boolean {
+  if (list === MINE) return mine.includes(p.id)
   if (list === 'essentials') return !!p.crate.essential
   if (list === NEWS) return isRecent(latest(p).date)
   return p.crate.list === list
@@ -95,10 +98,10 @@ export function writeQuery(query: Query): string {
 }
 
 /** Every word must appear somewhere in the name, description, category or author. */
-export function select(payloads: Entry[], query: Query): Entry[] {
+export function select(payloads: Entry[], query: Query, mine: string[] = []): Entry[] {
   const words = query.q.toLowerCase().split(/\s+/).filter(Boolean)
   return payloads
-    .filter((p) => inList(p, query.list))
+    .filter((p) => inList(p, query.list, mine))
     .filter((p) => !query.category || p.category === query.category)
     .filter((p) => p.crate.stars >= query.minStars)
     .filter((p) => {

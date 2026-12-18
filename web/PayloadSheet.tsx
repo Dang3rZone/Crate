@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Icon, tapeColor } from './Card.tsx'
 import { type Entry, LISTS, repoUrl } from './catalog.ts'
+import { PickButton, type PickProps } from './PickButton.tsx'
 import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
 
@@ -9,7 +10,13 @@ const LIST_NOTES: Record<string, string> = {
   love: 'In Needs love: under 50 stars and still being worked on. A star helps.',
 }
 
-export function PayloadSheet({ payload, icon, onClose }: { payload: Entry; icon?: string; onClose: () => void }) {
+interface PayloadSheetProps extends PickProps {
+  payload: Entry
+  icon?: string
+  onClose: () => void
+}
+
+export function PayloadSheet({ payload, icon, onClose, picked, onPick }: PayloadSheetProps) {
   const rows: [string, string | undefined][] = [
     ['Version', payload.version],
     ['Author', payload.author],
@@ -48,9 +55,12 @@ export function PayloadSheet({ payload, icon, onClose }: { payload: Entry; icon?
         </p>
       )}
       <p className="note">{LIST_NOTES[payload.crate.list]}</p>
-      <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
-        ★ Star on GitHub
-      </a>
+      <div className="actions">
+        <PickButton name={payload.name} picked={picked} onPick={onPick} />
+        <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
+          ★ Star on GitHub
+        </a>
+      </div>
       <ReleaseNotes url={payload.url} version={payload.version} />
     </Sheet>
   )

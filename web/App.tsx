@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
+import { MyList } from './MyList.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
 import { TabIcon } from './TabIcon.tsx'
-import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
+import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 import logo from './crate.png'
+import { useMyList } from './useMyList.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -14,6 +16,7 @@ export function App() {
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState(() => readQuery(location.search))
   const [adding, setAdding] = useState(false)
+  const mine = useMyList()
   const update = (patch: Partial<Query>) => setQuery((q) => ({ ...q, ...patch }))
 
   useEffect(() => {
@@ -24,10 +27,11 @@ export function App() {
   }, [query])
 
   const payloads = catalog?.payloads ?? []
-  const categories = [...new Set(payloads.filter((p) => inList(p, query.list)).map((p) => p.category))].sort()
-  const shown = select(payloads, query)
+  const categories = [...new Set(payloads.filter((p) => inList(p, query.list, mine.ids)).map((p) => p.category))].sort()
+  const shown = select(payloads, query, mine.ids)
   const opened = payloads.find((p) => p.id === query.open)
   const iconOf = (p: (typeof payloads)[number]) => (p.icon_key && catalog?.icons[p.icon_key]) || avatarUrl(p.source)
+  const pick = (p: (typeof payloads)[number]) => ({ picked: mine.ids.includes(p.id), onPick: () => mine.toggle(p.id) })
 
   return (
     <main>
@@ -76,8 +80,18 @@ export function App() {
         </select>
       </search>
       {failed && <p role="alert">The catalog couldn't be loaded. Try again in a moment.</p>}
+      {mine.error === 'open' && <p role="alert">That edit link couldn't be opened. Try it again in a moment.</p>}
+      {mine.error === 'save' && (
+        <p role="alert">
+          Your list couldn't be saved.{' '}
+          <button className="link" onClick={mine.retry}>
+            Try again
+          </button>
+        </p>
+      )}
+      {query.list === MINE && <MyList {...mine} />}
       {!catalog && !failed && <p>Loading payloads…</p>}
-      {catalog && (
+      {catalog && (query.list !== MINE || mine.ids.length > 0) && (
         <p className="count" aria-live="polite">
           {shown.length ? `${shown.length} payloads` : 'Nothing matches.'}{' '}
           {!shown.length && (
@@ -100,16 +114,17 @@ export function App() {
               icon={iconOf(p)}
               href={location.pathname + writeQuery({ ...query, open: p.id })}
               onOpen={() => update({ open: p.id })}
+              {...pick(p)}
             />
           </Safe>
         ))}
       </section>
       {opened && (
         <Safe>
-          <PayloadSheet payload={opened} icon={iconOf(opened)} onClose={() => update({ open: '' })} />
+          <PayloadSheet payload={opened} icon={iconOf(opened)} onClose={() => update({ open: '' })} {...pick(opened)} />
         </Safe>
       )}
-      {adding && <AddGuide onClose={() => setAdding(false)} />}
+      {adding && <AddGuide myUrl={mine.url} onClose={() => setAdding(false)} />}
     </main>
   )
 }

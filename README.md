@@ -19,6 +19,12 @@ You choose in [the store](https://dang3rzone.github.io/Crate/) on your phone or 
 
 You can add more than one. Payload Manager downloads, checks and updates the payloads as usual.
 
+## Make your own list
+
+Press "Add to my list" on the payloads you want, then add the URL from the My list tab to Payload Manager. Change the list whenever you like and the URL stays the same.
+
+There are no accounts. A small [Worker](worker/index.ts) keeps the ids you picked and a hash of your edit token, and the payloads always come from Crate's catalog. The token stays in your browser, so keep the private edit link if you want to change the list from another device or after clearing your browser.
+
 ## See what's new
 
 The store's What's new tab shows every payload added or updated in the last 30 days. To get the same in a feed reader, add `https://dang3rzone.github.io/Crate/feed.xml`.

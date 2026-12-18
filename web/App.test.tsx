@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import type { Entry } from './catalog.ts'
@@ -25,6 +25,7 @@ function serve(payloads: Entry[], ok = true, others: Record<string, unknown> = {
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -212,6 +213,36 @@ it('gives each tab its own icon, kept out of its name', async () => {
   render(<App />)
   await screen.findByText('haul')
   const tabs = screen.getAllByRole('tab')
-  expect(tabs.map((t) => t.textContent)).toEqual(['Essentials', 'Crate', 'Needs love', "What's new"])
-  expect(new Set(tabs.map((t) => t.querySelector('svg[aria-hidden="true"] path')?.getAttribute('d'))).size).toBe(4)
+  expect(tabs.map((t) => t.textContent)).toEqual(['Essentials', 'Crate', 'Needs love', "What's new", 'My list'])
+  expect(new Set(tabs.map((t) => t.querySelector('svg[aria-hidden="true"] path')?.getAttribute('d'))).size).toBe(5)
+})
+
+it('keeps the payloads you pick on their own tab', async () => {
+  serve([entry('haul', 'curated', 122), entry('fresh', 'love', 5), entry('other', 'curated', 60)])
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Add to my list: haul' }))
+  fireEvent.click(screen.getByRole('tab', { name: 'Needs love' }))
+  fireEvent.click(screen.getByRole('link', { name: 'fresh' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add to my list: fresh' }))
+  fireEvent.keyDown(window, { key: 'Escape' })
+  fireEvent.click(screen.getByRole('tab', { name: 'My list' }))
+  expect(names()).toEqual(['haul', 'fresh'])
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove from my list: haul' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Remove from my list: fresh' }))
+  expect(names()).toEqual([])
+  expect(screen.getByText(/Nothing here yet/)).toBeTruthy()
+})
+
+it('offers a saved list in the guide and on its tab', async () => {
+  localStorage.setItem('crate-list', JSON.stringify({ code: '0123456789ab', token: 't', ids: ['haul'], changed: Date.now() }))
+  history.replaceState(null, '', '/?list=mine')
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  await screen.findByText('haul')
+  const url = 'https://crate.dang3rzone.workers.dev/0123456789ab.json'
+  expect((screen.getByLabelText(/^My list ·/) as HTMLInputElement).value).toBe(url)
+  expect((screen.getByLabelText(/^Private edit link/) as HTMLInputElement).value).toBe(`${location.origin}/#edit=0123456789ab.t`)
+  fireEvent.click(screen.getByRole('button', { name: '+ Add to Payload Manager' }))
+  expect(screen.getByRole('dialog').querySelector('input')?.value).toBe(url)
 })
