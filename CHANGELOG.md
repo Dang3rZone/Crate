@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (18 Dec 2026)
+
+- Add to Payload Manager guide (#10)
+- Bigger labels on wide screens (#39)
+- Icons for every payload with a GitHub repo (#37)
+- Payload page (#9)
+- One spelling per category, and one broken card can't blank the store (#34)
+- Shipping label look (#32)
+- Merge stable entries without an id with the same payload elsewhere (#28)
+- Search, filters and sort (#8)
+- Store shell with payload cards (#7)
+- Publish from main after a release, not from the tag
+
 ## 0.1.0 (17 Dec 2026)
 
 - Add README and report.json (#6)

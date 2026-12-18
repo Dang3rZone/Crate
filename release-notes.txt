@@ -1,7 +1,8 @@
-Crate 0.1.0 by Dang3rZone
+Crate 0.2.0 by Dang3rZone
 
-The first release of Crate, one source for Payload Manager with only payloads the community trusts.
+Crate now has a store. Open https://dang3rzone.github.io/Crate/ to browse every payload Crate lists.
 
-- Add https://dang3rzone.github.io/Crate/payloads.json to Payload Manager and get the payloads with 50 stars or more from four community lists, with the repeats removed.
-- Add https://dang3rzone.github.io/Crate/love.json for smaller payloads that are still being worked on.
-- The lists rebuild every day with public rules, and report.json says why any payload was left out.
+- Search for what you need, filter by category or stars, and sort by stars, last update or name.
+- Every payload has its own page with all its details and a button to star it on GitHub.
+- The Add to Payload Manager button gives you both lists, ready to copy into Payload Manager.
+- Payloads listed twice and category typos from the sources are cleaned up.
