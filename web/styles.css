@@ -23,7 +23,7 @@ header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; paddi
 h1 { margin: 0 auto 0 0; font: 600 2.6rem/1 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase; }
 h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 
-[role='tablist'] { display: flex; gap: 8px; }
+[role='tablist'] { display: flex; flex-wrap: wrap; gap: 8px; }
 [role='tab'] { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 [role='tab'][aria-selected='true'] { background: var(--ink); color: var(--paper); }
 

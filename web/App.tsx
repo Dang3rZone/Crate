@@ -3,7 +3,7 @@ import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
-import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
+import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -37,7 +37,7 @@ export function App() {
           + Add to Payload Manager
         </button>
         <nav role="tablist">
-          {LISTS.map((l) => (
+          {TABS.map((l) => (
             <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
               {l.label}
             </button>
@@ -60,7 +60,7 @@ export function App() {
             </option>
           ))}
         </select>
-        <select aria-label="Sort by" value={query.sort} onChange={(e) => update({ sort: e.target.value as Sort })}>
+        <select aria-label="Sort by" value={sortOf(query)} onChange={(e) => update({ sort: e.target.value as Sort })}>
           {Object.entries(SORTS).map(([id, s]) => (
             <option key={id} value={id}>
               {s.label}
@@ -86,6 +86,7 @@ export function App() {
             <Card
               payload={p}
               icon={iconOf(p)}
+              added={query.list === 'new'}
               href={location.pathname + writeQuery({ ...query, open: p.id })}
               onOpen={() => update({ open: p.id })}
             />

@@ -13,6 +13,14 @@ export const LISTS = [
   { id: 'love', label: 'Needs love', file: 'love.json', about: 'Smaller payloads still being worked on' },
 ] as const
 
+// Across every list, newest first. They're only tabs in the store, not Payload Manager sources.
+const VIEWS = [
+  { id: 'new', label: 'New', sort: 'added' },
+  { id: 'updated', label: 'Updated', sort: 'updated' },
+] as const
+export const TABS = [...LISTS, ...VIEWS]
+const RECENT_DAYS = 30
+
 async function json<T>(file: string): Promise<T> {
   const res = await fetch(file)
   if (!res.ok) throw new Error(`${file}: ${res.status}`)
@@ -35,12 +43,20 @@ export const initials = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join('')
 
-/** Essentials are picked by hand, the other lists come from the payload's stars and activity. */
-export const inList = (p: Entry, list: string) => (list === 'essentials' ? !!p.crate.essential : p.crate.list === list)
+const isRecent = (date = '') => date >= new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString().slice(0, 10)
+
+/** Essentials are picked by hand, New and Updated go by date, the other lists come from the payload's stars and activity. */
+export function inList(p: Entry, list: string): boolean {
+  if (list === 'essentials') return !!p.crate.essential
+  if (list === 'new') return isRecent(p.crate.first_seen)
+  if (list === 'updated') return isRecent(p.last_update) && !isRecent(p.crate.first_seen)
+  return p.crate.list === list
+}
 
 export const SORTS = {
   stars: { label: 'Most stars', compare: (a: Entry, b: Entry) => b.crate.stars - a.crate.stars },
   updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => b.last_update.localeCompare(a.last_update) },
+  added: { label: 'Recently added', compare: (a: Entry, b: Entry) => (b.crate.first_seen ?? '').localeCompare(a.crate.first_seen ?? '') },
   name: { label: 'Name', compare: (a: Entry, b: Entry) => a.name.localeCompare(b.name) },
 }
 export type Sort = keyof typeof SORTS
@@ -51,10 +67,13 @@ export interface Query {
   q: string
   category: string
   minStars: number
-  sort: Sort
+  /** Empty until someone picks one, so each tab can have its own. */
+  sort: Sort | ''
 }
 
-export const DEFAULT_QUERY: Query = { list: 'curated', open: '', q: '', category: '', minStars: 0, sort: 'stars' }
+export const DEFAULT_QUERY: Query = { list: 'curated', open: '', q: '', category: '', minStars: 0, sort: '' }
+
+export const sortOf = (query: Query): Sort => query.sort || (VIEWS.find((v) => v.id === query.list)?.sort ?? 'stars')
 
 // The query lives in the URL, so a search can be shared. Defaults are left out to keep links short.
 const PARAMS = { list: 'list', open: 'p', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const
@@ -64,7 +83,7 @@ export function readQuery(search: string): Query {
   const get = (k: keyof Query) => params.get(PARAMS[k])
   const sort = get('sort')
   return {
-    list: LISTS.some((l) => l.id === get('list')) ? get('list')! : DEFAULT_QUERY.list,
+    list: TABS.some((t) => t.id === get('list')) ? get('list')! : DEFAULT_QUERY.list,
     open: get('open') ?? '',
     q: get('q') ?? '',
     category: get('category') ?? '',
@@ -93,7 +112,7 @@ export function select(payloads: Entry[], query: Query): Entry[] {
       const text = [p.name, p.description, p.category, p.author].join(' ').toLowerCase()
       return words.every((w) => text.includes(w))
     })
-    .sort(SORTS[query.sort].compare)
+    .sort(SORTS[sortOf(query)].compare)
 }
 
 /** The repo's front page, where GitHub's own Star button is. */
