@@ -20,6 +20,7 @@
   "include": [
     "indexer",
     "web",
+    "worker",
     "vite.config.ts",
     "vitest.config.ts"
   ]

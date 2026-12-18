@@ -1,0 +1,11 @@
+{
+	"name": "crate",
+	"main": "index.ts",
+	"compatibility_date": "2026-12-17",
+	"kv_namespaces": [
+		{
+			"binding": "LISTS",
+			"id": "527efb055f1649489df1ec302f23cde6"
+		}
+	]
+}
