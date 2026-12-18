@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
-import { type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
+import { avatarUrl, type Catalog, DEFAULT_QUERY, LISTS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -23,6 +23,7 @@ export function App() {
   const categories = [...new Set(payloads.filter((p) => p.crate.list === query.list).map((p) => p.category))].sort()
   const shown = select(payloads, query)
   const opened = payloads.find((p) => p.id === query.open)
+  const iconOf = (p: (typeof payloads)[number]) => (p.icon_key && catalog?.icons[p.icon_key]) || avatarUrl(p.source)
 
   return (
     <main>
@@ -79,7 +80,7 @@ export function App() {
           <Safe key={p.id}>
             <Card
               payload={p}
-              icon={p.icon_key && catalog?.icons[p.icon_key]}
+              icon={iconOf(p)}
               href={location.pathname + writeQuery({ ...query, open: p.id })}
               onOpen={() => update({ open: p.id })}
             />
@@ -88,7 +89,7 @@ export function App() {
       </section>
       {opened && (
         <Safe>
-          <PayloadSheet payload={opened} icon={opened.icon_key && catalog?.icons[opened.icon_key]} onClose={() => update({ open: '' })} />
+          <PayloadSheet payload={opened} icon={iconOf(opened)} onClose={() => update({ open: '' })} />
         </Safe>
       )}
     </main>

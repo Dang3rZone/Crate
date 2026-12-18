@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { type Entry, LISTS, initials } from './catalog.ts'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
@@ -11,8 +11,9 @@ export function tapeColor(category: string): string {
 }
 
 export function Icon({ name, src }: { name: string; src?: string }) {
-  return src ? (
-    <img className="icon" src={src} alt="" />
+  const [failed, setFailed] = useState(false)
+  return src && !failed ? (
+    <img className="icon" src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
   ) : (
     <span className="icon initials" aria-hidden="true">
       {initials(name)}

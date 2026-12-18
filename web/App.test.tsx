@@ -46,12 +46,15 @@ it('switches to Needs love', async () => {
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['fresh'])
 })
 
-it('shows the icon when there is one and initials when there is not', async () => {
-  serve([entry('with-icon', 'curated', 100, 'k'), entry('no icon', 'curated', 50)])
+it('shows the payload icon, then the owner avatar, then initials', async () => {
+  serve([entry('with-icon', 'curated', 300, 'k'), entry('avatar', 'curated', 200), { ...entry('no github', 'curated', 100), source: 'https://example.com' }])
   const { container } = render(<App />)
   await screen.findByText('with-icon')
-  expect(container.querySelector('img.icon')?.getAttribute('src')).toBe('data:image/png;base64,AA')
-  expect(container.querySelector('.initials')?.textContent).toBe('NI')
+  const srcs = [...container.querySelectorAll('img.icon')].map((i) => i.getAttribute('src'))
+  expect(srcs).toEqual(['data:image/png;base64,AA', 'https://github.com/o.png?size=96'])
+  expect(container.querySelector('.initials')?.textContent).toBe('NG')
+  fireEvent.error(container.querySelectorAll('img.icon')[1])
+  expect(container.querySelectorAll('.initials')).toHaveLength(2)
 })
 
 it('says so when the catalog fails to load', async () => {
@@ -102,7 +105,7 @@ it('stamps each card with its list', async () => {
 
 it('keeps the store up when one payload is broken', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  serve([entry('good', 'curated', 900), { ...entry('broken', 'curated', 60), name: undefined as unknown as string }])
+  serve([entry('good', 'curated', 900), { ...entry('broken', 'curated', 60), category: undefined as unknown as string }])
   render(<App />)
   expect(await screen.findByText('good')).toBeTruthy()
   expect(names()).toEqual(['good'])
