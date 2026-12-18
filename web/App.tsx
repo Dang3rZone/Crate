@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
@@ -10,6 +11,7 @@ export function App() {
   const [catalog, setCatalog] = useState<Catalog>()
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState(() => readQuery(location.search))
+  const [adding, setAdding] = useState(false)
   const update = (patch: Partial<Query>) => setQuery((q) => ({ ...q, ...patch }))
 
   useEffect(() => {
@@ -31,6 +33,9 @@ export function App() {
         <h1>
           Crate<small>by Dang3rZone</small>
         </h1>
+        <button className="button" onClick={() => setAdding(true)}>
+          + Add to Payload Manager
+        </button>
         <nav role="tablist">
           {LISTS.map((l) => (
             <button key={l.id} role="tab" aria-selected={l.id === query.list} onClick={() => update({ list: l.id, category: '' })}>
@@ -92,6 +97,7 @@ export function App() {
           <PayloadSheet payload={opened} icon={iconOf(opened)} onClose={() => update({ open: '' })} />
         </Safe>
       )}
+      {adding && <AddGuide onClose={() => setAdding(false)} />}
     </main>
   )
 }

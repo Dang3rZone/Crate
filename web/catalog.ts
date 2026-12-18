@@ -6,9 +6,10 @@ export interface Catalog {
   icons: Record<string, string>
 }
 
+// Each list is also a Payload Manager source, published next to the store.
 export const LISTS = [
-  { id: 'curated', label: 'Crate' },
-  { id: 'love', label: 'Needs love' },
+  { id: 'curated', label: 'Crate', file: 'payloads.json', about: 'Payloads with 50 stars or more' },
+  { id: 'love', label: 'Needs love', file: 'love.json', about: 'Smaller payloads still being worked on' },
 ] as const
 
 async function json<T>(file: string): Promise<T> {
