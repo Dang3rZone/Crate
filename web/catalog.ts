@@ -111,6 +111,12 @@ export function select(payloads: Entry[], query: Query): Entry[] {
 /** The repo's front page, where GitHub's own Star button is. */
 export const repoUrl = (source: string) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/i.exec(source)?.[0] ?? source
 
+/** The release a download comes from, so its notes always match the listed version. */
+export function releaseOf(url: string): { api: string; page: string } | undefined {
+  const [, repo, tag] = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/download\/(.+)\/[^/]+$/i.exec(url) ?? []
+  return repo ? { api: `https://api.github.com/repos/${repo}/releases/tags/${tag}`, page: `https://github.com/${repo}/releases/tag/${tag}` } : undefined
+}
+
 /** The repo owner's GitHub avatar, the fallback icon most payloads already use. */
 export function avatarUrl(source: string): string | undefined {
   const owner = /^https:\/\/github\.com\/([\w.-]+)\//i.exec(source)?.[1]

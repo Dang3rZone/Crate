@@ -85,6 +85,10 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .sheet dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; margin: 16px 0; padding: 12px 0; border-top: 1px dashed var(--rule); border-bottom: 1px dashed var(--rule); }
 .sheet dt { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .sheet dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 0.85rem; }
+/* Notes keep the author's line breaks. */
+.sheet h3 { margin: 24px 0 8px; font: 600 1.1rem/1.2 var(--font-head); letter-spacing: 0.02em; }
+.sheet section a { color: var(--copper); font-size: 0.85rem; }
+.notes { margin: 0 0 12px; overflow-wrap: anywhere; font-size: 0.85rem; white-space: pre-line; }
 .note { color: var(--muted); font-size: 0.8rem; }
 .button { display: inline-flex; justify-content: center; cursor: pointer; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--copper); color: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); }
 

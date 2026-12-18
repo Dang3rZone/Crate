@@ -18,8 +18,8 @@ const entry = (id: string, list: string, stars: number, icon_key?: string, categ
   crate: { list, stars, last_commit: '2026-12-01' },
 })
 
-function serve(payloads: Entry[], ok = true) {
-  const files: Record<string, unknown> = { 'catalog.json': { payloads }, 'icons.json': { icons: { k: 'data:image/png;base64,AA' } } }
+function serve(payloads: Entry[], ok = true, others: Record<string, unknown> = {}) {
+  const files: Record<string, unknown> = { 'catalog.json': { payloads }, 'icons.json': { icons: { k: 'data:image/png;base64,AA' } }, ...others }
   vi.stubGlobal('fetch', vi.fn(async (file: string) => new Response(JSON.stringify(files[file]), { status: ok ? 200 : 500 })))
 }
 
@@ -178,4 +178,23 @@ it('opens What\'s new from a shared link, says what happened to each payload and
   expect(screen.getByRole('link', { name: 'Follow in a feed reader' }).getAttribute('href')).toBe('feed.xml')
   fireEvent.click(screen.getByRole('tab', { name: 'Crate' }))
   expect(screen.queryByRole('link', { name: 'Follow in a feed reader' })).toBeNull()
+})
+
+it('shows what changed in the listed version, as plain text', async () => {
+  history.replaceState(null, '', '/?p=haul')
+  serve([entry('haul', 'curated', 122)], true, {
+    'https://api.github.com/repos/o/haul/releases/tags/v1': { body_text: 'Faster moves\n<b>No HTML</b>' },
+  })
+  render(<App />)
+  const notes = await screen.findByText(/Faster moves/)
+  expect(notes.textContent).toBe('Faster moves\n<b>No HTML</b>')
+  expect(screen.getByRole('heading', { name: 'What changed in v1' })).toBeTruthy()
+})
+
+it('still links to the release when its notes fail to load', async () => {
+  history.replaceState(null, '', '/?p=haul')
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  expect(await screen.findByText('No release notes to show here.')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'See the release on GitHub' }).getAttribute('href')).toBe('https://github.com/o/haul/releases/tag/v1')
 })
