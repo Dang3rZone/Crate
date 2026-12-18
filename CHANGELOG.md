@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (18 Dec 2026)
+
+- Link preview for the store
+
 ## 0.4.0 (18 Dec 2026)
 
 - Check community payloads on every PR (#60)

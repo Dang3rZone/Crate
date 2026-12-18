@@ -1,8 +1,5 @@
-Crate 0.4.0 by Dang3rZone
+Crate 0.4.1 by Dang3rZone
 
-You can now get your payload in the store.
+Links to the store now say what it is.
 
-- Fill in the form with the GitHub repo and a few details: https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml
-- You can also add it yourself with a pull request. The README in the community folder shows how.
-- You only do it once. Crate reads the version, download and checksum from your latest release every day.
-- The same rules apply to everyone, and Dang3rZone looks at each payload before it goes in. The repo has to be at least 30 days old.
+- Share the store in a chat or a post and it shows the Crate logo with a short description.
