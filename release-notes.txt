@@ -1,9 +1,7 @@
-Crate 0.3.0 by Dang3rZone
+Crate 0.3.1 by Dang3rZone
 
-See what's new and what changed. Open https://dang3rzone.github.io/Crate/ and go to What's new.
+It's clearer how to use Crate now, and it has a logo.
 
-- What's new shows every payload added or updated in the last 30 days, newest first. You can follow it in a feed reader too.
-- Every payload page now shows what changed in its latest listed version.
-- New here? Essentials is a short starter set picked by Dang3rZone, each with the reason it's there. It's also its own source for Payload Manager.
-- Payloads that a newer one replaced are left out, so there's less to choose from. If you installed one from Crate it keeps working, but Crate won't update it anymore. The README says which ones and why.
-- The tabs have icons now.
+- The guide walks you through it. Choose a list on your phone or PC, scan the QR code Payload Manager shows on the PS5, and paste the list there.
+- The store says what it's for at the top.
+- The store and the README show the Crate logo.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (18 Dec 2026)
+
+- Logo in the store and the README
+- Make it clear how to add Crate (#53)
+
 ## 0.3.0 (18 Dec 2026)
 
 - Icons and a hover for the tabs (#50)
