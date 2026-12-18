@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Icon, tapeColor } from './Card.tsx'
 import { type Entry, LISTS, repoUrl } from './catalog.ts'
+import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
 
 const LIST_NOTES: Record<string, string> = {
@@ -50,6 +51,7 @@ export function PayloadSheet({ payload, icon, onClose }: { payload: Entry; icon?
       <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
         ★ Star on GitHub
       </a>
+      <ReleaseNotes url={payload.url} version={payload.version} />
     </Sheet>
   )
 }

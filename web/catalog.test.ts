@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { DEFAULT_QUERY, type Entry, readQuery, repoUrl, select, writeQuery } from './catalog.ts'
+import { DEFAULT_QUERY, type Entry, readQuery, releaseOf, repoUrl, select, writeQuery } from './catalog.ts'
 
 const entry = (id: string, p: Partial<Entry> = {}): Entry => ({
   id,
@@ -57,4 +57,13 @@ it('round-trips the query through the URL and ignores values it does not know', 
 it('links to the repo front page, where the Star button is', () => {
   expect(repoUrl('https://github.com/phantomptr/ps5upload/releases')).toBe('https://github.com/phantomptr/ps5upload')
   expect(repoUrl('https://example.com/x')).toBe('https://example.com/x')
+})
+
+it('finds the release a download comes from, tags with a slash included', () => {
+  expect(releaseOf('https://github.com/Dang3rZone/Haul/releases/download/v2.1.0/haul.elf')).toEqual({
+    api: 'https://api.github.com/repos/Dang3rZone/Haul/releases/tags/v2.1.0',
+    page: 'https://github.com/Dang3rZone/Haul/releases/tag/v2.1.0',
+  })
+  expect(releaseOf('https://github.com/o/r/releases/download/ps5/v1/r.elf')?.page).toBe('https://github.com/o/r/releases/tag/ps5/v1')
+  expect(releaseOf('https://example.com/haul.elf')).toBeUndefined()
 })
