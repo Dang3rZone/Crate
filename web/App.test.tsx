@@ -139,6 +139,13 @@ it('shows every source URL to add to Payload Manager and copies one', async () =
   render(<App />)
   fireEvent.click(await screen.findByRole('button', { name: '+ Add to Payload Manager' }))
   const guide = screen.getByRole('dialog', { name: 'Add Crate to Payload Manager' })
+  expect([...guide.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+    expect.stringContaining('Copy a list'),
+    expect.stringContaining('shows a QR code'),
+    expect.stringContaining('Scan the code with your phone'),
+    expect.stringContaining('press Add Source'),
+    expect.stringContaining('Get Payloads'),
+  ])
   const urls = [...guide.querySelectorAll('input')].map((i) => i.value)
   expect(urls).toEqual([`${location.origin}/essentials.json`, `${location.origin}/payloads.json`, `${location.origin}/love.json`])
   fireEvent.click(screen.getAllByRole('button', { name: 'Copy' })[1])

@@ -4,12 +4,16 @@ A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists
 
 ## Add Crate to Payload Manager
 
-1. Open Payload Manager and go to Settings, Manage Sources.
-2. Press Add Source and paste one of these:
+You choose in [the store](https://dang3rzone.github.io/Crate/) on your phone or PC, and Payload Manager does the rest on the PS5.
+
+1. Copy one of these:
    * Crate, the main list: `https://dang3rzone.github.io/Crate/payloads.json`
    * Crate: needs love, small payloads still being worked on: `https://dang3rzone.github.io/Crate/love.json`
    * Crate: essentials, a starter set picked by Dang3rZone: `https://dang3rzone.github.io/Crate/essentials.json`
-3. Press Add.
+2. On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.
+3. Scan the code with your phone, or type the address in your PC's browser. Payload Manager opens there.
+4. On that page, go to Settings, Manage Sources, press Add Source, paste the URL and press Add.
+5. Back on the PS5, the payloads are in Get Payloads.
 
 You can add more than one. Payload Manager downloads, checks and updates the payloads as usual.
 

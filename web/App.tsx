@@ -46,6 +46,7 @@ export function App() {
           ))}
         </nav>
       </header>
+      <p>Find payloads here, add a list once, and Payload Manager installs and updates them on your PS5.</p>
       <search className="filters">
         <input type="search" aria-label="Search payloads" placeholder="What do you need?" value={query.q} onChange={(e) => update({ q: e.target.value })} />
         <div className="chips">
