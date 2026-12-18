@@ -41,4 +41,4 @@ export interface List {
 }
 
 /** Crate's own fields live under `crate`, so a source strips them with one key. */
-export type Entry = Payload & { crate: { list: string; stars: number; last_commit: string; essential?: string } }
+export type Entry = Payload & { crate: { list: string; stars: number; last_commit: string; essential?: string; first_seen?: string } }

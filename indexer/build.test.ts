@@ -103,8 +103,9 @@ describe('build', () => {
     expect(kept.map((p) => p.category)).toEqual(['Other', 'Homebrew', 'Utilities & Tools', 'Utilities & Tools'])
   })
 
-  it('cuts last_update to the date Payload Manager expects', () => {
-    expect(run([payload({})]).kept[0].last_update).toBe('2026-12-17')
+  it('writes last_update as the date Payload Manager expects', () => {
+    const { kept } = run([payload({}), payload({ id: 'dotted', last_update: '22.08.2026' })])
+    expect(kept.map((p) => p.last_update)).toEqual(['2026-08-22', '2026-12-17'])
   })
 
   it('keeps entries from untrusted sources only when the download is a release of the same repo', () => {

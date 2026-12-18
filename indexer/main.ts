@@ -2,6 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { build, keyIcons, repoKey, report } from './build.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { fetchRepos } from './github.ts'
+import seed from './seed.json' with { type: 'json' }
+import { markSeen } from './seen.ts'
 import type { Catalog, Entry, List, Payload, Source } from './types.ts'
 
 // Priority order. The first two are the community catalogs Payload Manager users already rely on.
@@ -17,6 +19,8 @@ const LISTS: List[] = [
   { id: 'curated', name: 'Crate', file: 'payloads.json', minStars: 50, activeDays: Infinity },
   { id: 'love', name: 'Crate: needs love', file: 'love.json', minStars: 0, activeDays: 90 },
 ]
+
+const SEEN = 'https://dang3rzone.github.io/Crate/seen.json'
 
 const token = process.env.GITHUB_TOKEN
 if (!token) throw new Error('GITHUB_TOKEN is required')
@@ -44,11 +48,24 @@ async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
   }
 }
 
+/**
+ * First seen dates only live in the published seen.json, so a failed read stops the run instead of making every payload new.
+ * Until it's published once, they start from the atlas history, where 2026-10-30 means that day or earlier.
+ */
+async function loadSeen(): Promise<Record<string, string>> {
+  const res = await fetch(SEEN)
+  if (res.status === 404) return seed
+  if (!res.ok) throw new Error(`${SEEN}: ${res.status}`)
+  return res.json()
+}
+
+const known = await loadSeen()
 const sources = await Promise.all(SOURCES.map(load))
 const all = sources.flatMap((s) => s.payloads)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
 const built = build(sources, await fetchRepos(repos, token), LISTS)
-const { payloads: kept, missing } = markEssentials(built.kept, ESSENTIALS)
+const { payloads, missing } = markEssentials(built.kept, ESSENTIALS)
+const { payloads: kept, seen } = markSeen(payloads, known)
 const { dropped } = built
 
 await mkdir('dist', { recursive: true })
@@ -60,6 +77,7 @@ const byList = Map.groupBy(kept, (p) => p.crate.list)
 for (const list of LISTS) await writeFile(`dist/${list.file}`, source(list.name, byList.get(list.id) ?? []))
 await writeFile('dist/essentials.json', source('Crate: essentials', kept.filter((p) => p.crate.essential)))
 await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
+await writeFile('dist/seen.json', JSON.stringify(seen))
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
 
