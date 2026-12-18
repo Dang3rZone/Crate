@@ -4,7 +4,6 @@ import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
-import seed from './seed.json' with { type: 'json' }
 import { markSeen } from './seen.ts'
 import type { Catalog, Entry, List, Payload, Source } from './types.ts'
 
@@ -51,18 +50,9 @@ async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
   }
 }
 
-/**
- * First seen dates only live in the published seen.json, so a failed read stops the run instead of making every payload new.
- * Until it's published once, they start from the atlas history, where 2026-10-30 means that day or earlier.
- */
-async function loadSeen(): Promise<Record<string, string>> {
-  const res = await fetch(SEEN)
-  if (res.status === 404) return seed
-  if (!res.ok) throw new Error(`${SEEN}: ${res.status}`)
-  return res.json()
-}
-
-const known = await loadSeen()
+// First seen dates only live in the published seen.json, so a failed read stops the run instead of making every payload new.
+// The oldest ones say 2026-10-30, which means that day or earlier.
+const known = await getJson<Record<string, string>>(SEEN)
 const sources = await Promise.all(SOURCES.map(load))
 const all = sources.flatMap((s) => s.payloads)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
