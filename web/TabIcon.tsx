@@ -12,6 +12,8 @@ const DRAWINGS: Record<Tab, string> = {
   love: 'M12 20S4 15 4 9.2C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.6C12.8 6 14.2 5 16 5c2 0 4 1.5 4 4.2C20 15 12 20 12 20z',
   // A megaphone.
   news: 'M4 10v4h3l9 5V5l-9 5zM19 9.5c1.3 1.5 1.3 3.5 0 5M7 14l1.5 5H11l-1-4',
+  // A ticked list.
+  mine: 'M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10',
 }
 
 export function TabIcon({ id }: { id: Tab }) {

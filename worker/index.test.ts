@@ -65,3 +65,11 @@ it('refuses unknown lists and bodies without ids', async () => {
   expect((await send('GET', '000000000000.json')).status).toBe(404)
   expect((await send('POST', '', { ids: 'haul' })).status).toBe(400)
 })
+
+it('takes edits from the store and refuses other sites', async () => {
+  const from = (origin: string, method: string) => worker.fetch(new Request('https://crate.test/', { method, headers: { Origin: origin } }), env)
+  const preflight = await from('https://dang3rzone.github.io', 'OPTIONS')
+  expect(preflight.status).toBe(204)
+  expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://dang3rzone.github.io')
+  expect((await from('https://evil.example', 'POST')).status).toBe(403)
+})

@@ -1,6 +1,7 @@
 import { type CSSProperties, useState } from 'react'
 import { latest } from '../indexer/latest.ts'
 import { type Entry, LISTS, initials } from './catalog.ts'
+import { PickButton, type PickProps } from './PickButton.tsx'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
 const TAPES = ['#3f6e8c', '#a8574a', '#5d7a4f', '#8a6d2f', '#6c5a86', '#3f7d78']
@@ -22,14 +23,14 @@ export function Icon({ name, src }: { name: string; src?: string }) {
   )
 }
 
-interface CardProps {
+interface CardProps extends PickProps {
   payload: Entry
   icon?: string
   href: string
   onOpen: () => void
 }
 
-export function Card({ payload, icon, href, onOpen }: CardProps) {
+export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps) {
   const list = LISTS.find((l) => l.id === payload.crate.list)
   const { date, isNew } = latest(payload)
   return (
@@ -61,6 +62,7 @@ export function Card({ payload, icon, href, onOpen }: CardProps) {
           </div>
         </div>
         <p className="description">{payload.description}</p>
+        <PickButton name={payload.name} picked={picked} onPick={onPick} />
         <p className="meta">
           <span aria-label={`${payload.crate.stars} stars`}>★ {payload.crate.stars}</span>
           <span>{isNew ? 'New' : 'Updated'} {date}</span>

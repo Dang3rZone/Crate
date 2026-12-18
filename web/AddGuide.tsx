@@ -1,30 +1,8 @@
-import { useRef, useState } from 'react'
 import { LISTS } from './catalog.ts'
 import { Sheet } from './Sheet.tsx'
+import { SourceUrl } from './SourceUrl.tsx'
 
-function SourceUrl({ label, about, url }: { label: string; about: string; url: string }) {
-  const [copied, setCopied] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
-  // Where the clipboard isn't allowed, the URL gets selected so it can be copied by hand.
-  const copy = () =>
-    navigator.clipboard ? navigator.clipboard.writeText(url).then(() => setCopied(true), () => input.current?.select()) : input.current?.select()
-
-  return (
-    <div className="source">
-      <label htmlFor={`source-${label}`}>
-        <strong>{label}</strong> · {about}
-      </label>
-      <div className="copy">
-        <input ref={input} id={`source-${label}`} readOnly value={url} onFocus={(e) => e.target.select()} />
-        <button className="button" onClick={copy}>
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-export function AddGuide({ onClose }: { onClose: () => void }) {
+export function AddGuide({ myUrl, onClose }: { myUrl?: string; onClose: () => void }) {
   return (
     <Sheet label="Add Crate to Payload Manager" onClose={onClose}>
       <h2>Add Crate to Payload Manager</h2>
@@ -32,6 +10,7 @@ export function AddGuide({ onClose }: { onClose: () => void }) {
       <ol>
         <li>Copy a list. You can come back for more.</li>
       </ol>
+      {myUrl && <SourceUrl label="My list" about="Only the payloads you picked" url={myUrl} />}
       {LISTS.map((l) => (
         <SourceUrl key={l.id} label={l.label} about={l.about} url={new URL(l.file, location.href).href} />
       ))}
