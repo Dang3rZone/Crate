@@ -7,6 +7,6 @@ export default defineConfig(({ command }) => ({
   root: 'web',
   base: './',
   plugins: [react()],
-  publicDir: command === 'serve' ? '../dist' : false,
+  publicDir: command === 'serve' ? '../dist' : 'public',
   build: { outDir: '../dist', emptyOutDir: false },
 }))
