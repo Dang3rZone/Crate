@@ -1,3 +1,4 @@
+import { isRecent, latest } from '../indexer/latest.ts'
 import type { Entry } from '../indexer/types.ts'
 
 export type { Entry }
@@ -13,13 +14,9 @@ export const LISTS = [
   { id: 'love', label: 'Needs love', file: 'love.json', about: 'Smaller payloads still being worked on' },
 ] as const
 
-// Across every list, newest first. They're only tabs in the store, not Payload Manager sources.
-const VIEWS = [
-  { id: 'new', label: 'New', sort: 'added' },
-  { id: 'updated', label: 'Updated', sort: 'updated' },
-] as const
-export const TABS = [...LISTS, ...VIEWS]
-const RECENT_DAYS = 30
+// What the feed holds, across every list. It's only a tab in the store, not a Payload Manager source.
+export const NEWS = 'news'
+export const TABS = [...LISTS, { id: NEWS, label: "What's new" }]
 
 async function json<T>(file: string): Promise<T> {
   const res = await fetch(file)
@@ -43,20 +40,16 @@ export const initials = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join('')
 
-const isRecent = (date = '') => date >= new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString().slice(0, 10)
-
-/** Essentials are picked by hand, New and Updated go by date, the other lists come from the payload's stars and activity. */
+/** Essentials are picked by hand, What's new goes by date, the other lists come from the payload's stars and activity. */
 export function inList(p: Entry, list: string): boolean {
   if (list === 'essentials') return !!p.crate.essential
-  if (list === 'new') return isRecent(p.crate.first_seen)
-  if (list === 'updated') return isRecent(p.last_update) && !isRecent(p.crate.first_seen)
+  if (list === NEWS) return isRecent(latest(p).date)
   return p.crate.list === list
 }
 
 export const SORTS = {
   stars: { label: 'Most stars', compare: (a: Entry, b: Entry) => b.crate.stars - a.crate.stars },
-  updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => b.last_update.localeCompare(a.last_update) },
-  added: { label: 'Recently added', compare: (a: Entry, b: Entry) => (b.crate.first_seen ?? '').localeCompare(a.crate.first_seen ?? '') },
+  updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => latest(b).date.localeCompare(latest(a).date) },
   name: { label: 'Name', compare: (a: Entry, b: Entry) => a.name.localeCompare(b.name) },
 }
 export type Sort = keyof typeof SORTS
@@ -67,13 +60,13 @@ export interface Query {
   q: string
   category: string
   minStars: number
-  /** Empty until someone picks one, so each tab can have its own. */
+  /** Empty until someone picks one, so What's new can start with the latest. */
   sort: Sort | ''
 }
 
 export const DEFAULT_QUERY: Query = { list: 'curated', open: '', q: '', category: '', minStars: 0, sort: '' }
 
-export const sortOf = (query: Query): Sort => query.sort || (VIEWS.find((v) => v.id === query.list)?.sort ?? 'stars')
+export const sortOf = (query: Query): Sort => query.sort || (query.list === NEWS ? 'updated' : 'stars')
 
 // The query lives in the URL, so a search can be shared. Defaults are left out to keep links short.
 const PARAMS = { list: 'list', open: 'p', q: 'q', category: 'cat', minStars: 'stars', sort: 'sort' } as const

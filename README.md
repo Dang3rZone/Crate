@@ -13,6 +13,10 @@ A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists
 
 You can add more than one. Payload Manager downloads, checks and updates the payloads as usual.
 
+## See what's new
+
+The store's What's new tab shows every payload added or updated in the last 30 days. To get the same in a feed reader, add `https://dang3rzone.github.io/Crate/feed.xml`.
+
 ## How payloads are picked
 
 Crate doesn't pick payloads by hand. Every day it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. Nobody gets in or out because of who they are.

@@ -160,15 +160,22 @@ it('lists the essentials on their own tab, each with the reason it was picked', 
   expect(screen.getByRole('dialog', { name: 'haul' }).textContent).toContain('picked by Dang3rZone: Made by Dang3rZone.')
 })
 
-it('opens New from a shared link, with the day each payload was added', async () => {
-  history.replaceState(null, '', '/?list=new')
-  const today = new Date().toISOString().slice(0, 10)
+it('opens What\'s new from a shared link, says what happened to each payload and links the feed', async () => {
+  history.replaceState(null, '', '/?list=news')
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
   const fresh = entry('fresh', 'love', 5)
-  serve([{ ...fresh, crate: { ...fresh.crate, first_seen: today } }, entry('old', 'curated', 900)])
+  serve([
+    { ...entry('updated', 'curated', 900), last_update: daysAgo(2) },
+    { ...fresh, last_update: daysAgo(90), crate: { ...fresh.crate, first_seen: daysAgo(1) } },
+    { ...entry('quiet', 'curated', 900), last_update: daysAgo(90) },
+  ])
   render(<App />)
-  expect(await screen.findByText(`Added ${today}`)).toBeTruthy()
-  expect(names()).toEqual(['fresh'])
-  expect(screen.getByRole('tab', { name: 'New' }).getAttribute('aria-selected')).toBe('true')
-  expect((screen.getByRole('combobox', { name: 'Sort by' }) as HTMLSelectElement).value).toBe('added')
-  expect(location.search).toBe('?list=new')
+  expect(await screen.findByText(`New ${daysAgo(1)}`)).toBeTruthy()
+  expect(screen.getByText(`Updated ${daysAgo(2)}`)).toBeTruthy()
+  expect(names()).toEqual(['fresh', 'updated'])
+  expect(screen.getByRole('tab', { name: "What's new" }).getAttribute('aria-selected')).toBe('true')
+  expect(location.search).toBe('?list=news')
+  expect(screen.getByRole('link', { name: 'Follow in a feed reader' }).getAttribute('href')).toBe('feed.xml')
+  fireEvent.click(screen.getByRole('tab', { name: 'Crate' }))
+  expect(screen.queryByRole('link', { name: 'Follow in a feed reader' })).toBeNull()
 })

@@ -3,7 +3,7 @@ import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
-import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
+import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -72,11 +72,16 @@ export function App() {
       {!catalog && !failed && <p>Loading payloads…</p>}
       {catalog && (
         <p className="count" aria-live="polite">
-          {shown.length ? `${shown.length} payloads` : 'Nothing matches. '}
+          {shown.length ? `${shown.length} payloads` : 'Nothing matches.'}{' '}
           {!shown.length && (
             <button className="link" onClick={() => setQuery({ ...DEFAULT_QUERY, list: query.list })}>
               Clear filters
             </button>
+          )}
+          {query.list === NEWS && (
+            <a className="link" href="feed.xml">
+              Follow in a feed reader
+            </a>
           )}
         </p>
       )}
@@ -86,7 +91,6 @@ export function App() {
             <Card
               payload={p}
               icon={iconOf(p)}
-              added={query.list === 'new'}
               href={location.pathname + writeQuery({ ...query, open: p.id })}
               onOpen={() => update({ open: p.id })}
             />
