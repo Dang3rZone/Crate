@@ -3,6 +3,7 @@ import { build, keyIcons, repoKey, report } from './build.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
+import { dropReplaced, REPLACED } from './replaced.ts'
 import seed from './seed.json' with { type: 'json' }
 import { markSeen } from './seen.ts'
 import type { Catalog, Entry, List, Payload, Source } from './types.ts'
@@ -66,9 +67,10 @@ const sources = await Promise.all(SOURCES.map(load))
 const all = sources.flatMap((s) => s.payloads)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
 const built = build(sources, await fetchRepos(repos, token), LISTS)
-const { payloads, missing } = markEssentials(built.kept, ESSENTIALS)
+const current = dropReplaced(built.kept, REPLACED)
+const { payloads, missing } = markEssentials(current.payloads, ESSENTIALS)
 const { payloads: kept, seen } = markSeen(payloads, known)
-const { dropped } = built
+const dropped = [...built.dropped, ...current.dropped]
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))
