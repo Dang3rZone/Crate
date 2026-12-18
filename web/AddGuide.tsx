@@ -28,16 +28,19 @@ export function AddGuide({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label="Add Crate to Payload Manager" onClose={onClose}>
       <h2>Add Crate to Payload Manager</h2>
-      <p>Add a list once and Payload Manager keeps it current on its own. You can add both.</p>
+      <p>You choose here, on your phone or PC. Payload Manager installs and updates the payloads on your PS5.</p>
+      <ol>
+        <li>Copy a list. You can come back for more.</li>
+      </ol>
       {LISTS.map((l) => (
         <SourceUrl key={l.id} label={l.label} about={l.about} url={new URL(l.file, location.href).href} />
       ))}
-      <ol>
-        <li>Open Payload Manager and go to Settings, Manage Sources.</li>
-        <li>Press Add Source and paste the URL.</li>
-        <li>Press Add.</li>
+      <ol start={2}>
+        <li>On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.</li>
+        <li>Scan the code with your phone, or type the address in your PC's browser. Payload Manager opens there.</li>
+        <li>On that page, go to Settings, Manage Sources, press Add Source, paste the URL and press Add.</li>
+        <li>Back on the PS5, the payloads are in Get Payloads. You only do this once per list.</li>
       </ol>
-      <p className="note">Typing a URL on the console is slow. Opening Payload Manager's page from a phone or PC and pasting it there is easier.</p>
     </Sheet>
   )
 }
