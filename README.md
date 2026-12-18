@@ -55,9 +55,9 @@ Essentials is the one list Crate doesn't build by its rules. It's a short starte
 
 Every run publishes [report.json](https://dang3rzone.github.io/Crate/report.json) with each payload that was left out and the reason. The lists only change with a release of Crate, so what you see is always what the rules above produced.
 
-## Suggest a source or a rule
+## Suggest a payload, a source or a rule
 
-Crate should reflect what the community needs. If you know a source that should be read, think a rule is wrong, or want a payload looked at, open an issue and say why.
+Crate should reflect what the community needs. If a payload is missing, yours or someone else's, [fill in this form](https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml). It follows the same rules as every other payload. If you know a source that should be read or think a rule is wrong, open an issue and say why.
 
 ## Credits
 

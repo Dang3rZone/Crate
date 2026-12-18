@@ -1,0 +1,80 @@
+name: Add a payload
+description: Yours or someone else's, as long as it's on GitHub
+title: "Add payload: "
+labels: [payload]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping people find it. Check [the store](https://dang3rzone.github.io/Crate/) first, it may already be there.
+
+        A payload sent here follows the same rules as every other one. With 50 stars or more it goes in the main list, and with fewer it goes in Needs love if someone worked on it in the last 90 days. Dang3rZone reads every request before anything is added. Crate can't add payloads this way yet, so requests wait here until the next version.
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub repo
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: What people should see in the store.
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: Payload file
+      description: The file in the repo's releases that people load. If its name changes with each version, use the one from the latest release.
+      placeholder: haul.elf
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Utilities & Tools
+        - Networking & Servers
+        - System & Jailbreak
+        - Loaders
+        - Homebrew
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: What does it do?
+      description: One line in plain words.
+    validations:
+      required: true
+  - type: dropdown
+    id: author
+    attributes:
+      label: Did you make it?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: requirements
+    attributes:
+      label: Requirements
+      options:
+        - label: The source code is public in that repo
+          required: true
+        - label: The payload is in the repo's own GitHub releases
+          required: true
+        - label: The repo is at least 30 days old
+          required: true
+        - label: It isn't in the store yet
+          required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Firmwares it works on, or what makes it different from similar payloads.
