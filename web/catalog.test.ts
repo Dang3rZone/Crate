@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { DEFAULT_QUERY, type Entry, readQuery, repoUrl, select, writeQuery } from './catalog.ts'
 
 const entry = (id: string, p: Partial<Entry> = {}): Entry => ({
@@ -29,6 +29,23 @@ it('matches every word across name, description, category and author', () => {
 it('sorts by last update, newest first', () => {
   const payloads = [entry('old', { last_update: '2026-01-01' }), entry('new', { last_update: '2026-12-01' })]
   expect(select(payloads, { ...DEFAULT_QUERY, sort: 'updated' }).map((p) => p.id)).toEqual(['new', 'old'])
+})
+
+it('splits the last 30 days into New and Updated, newest first, with no payload in both', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z') })
+  const dated = (id: string, first_seen: string, last_update: string, list = 'curated') =>
+    entry(id, { last_update, crate: { list, stars: 100, last_commit: '2026-12-01', first_seen } })
+  const payloads = [
+    dated('new-edge', '2026-12-01', '2026-12-01'),
+    dated('new-today', '2026-12-31', '2026-06-01', 'love'),
+    dated('updated-edge', '2026-11-30', '2026-12-01'),
+    dated('updated-today', '2026-10-30', '2026-12-31', 'love'),
+    dated('quiet', '2026-11-30', '2026-11-30'),
+  ]
+  const ids = (list: string) => select(payloads, { ...DEFAULT_QUERY, list }).map((p) => p.id)
+  expect(ids('new')).toEqual(['new-today', 'new-edge'])
+  expect(ids('updated')).toEqual(['updated-today', 'updated-edge'])
+  vi.useRealTimers()
 })
 
 it('round-trips the query through the URL and ignores values it does not know', () => {

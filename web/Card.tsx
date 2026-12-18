@@ -24,11 +24,13 @@ export function Icon({ name, src }: { name: string; src?: string }) {
 interface CardProps {
   payload: Entry
   icon?: string
+  /** Shows when the payload was added instead of its last update. */
+  added?: boolean
   href: string
   onOpen: () => void
 }
 
-export function Card({ payload, icon, href, onOpen }: CardProps) {
+export function Card({ payload, icon, added, href, onOpen }: CardProps) {
   const list = LISTS.find((l) => l.id === payload.crate.list)
   return (
     <div className="parcel">
@@ -61,7 +63,7 @@ export function Card({ payload, icon, href, onOpen }: CardProps) {
         <p className="description">{payload.description}</p>
         <p className="meta">
           <span aria-label={`${payload.crate.stars} stars`}>★ {payload.crate.stars}</span>
-          <span>Updated {payload.last_update}</span>
+          <span>{added ? `Added ${payload.crate.first_seen}` : `Updated ${payload.last_update}`}</span>
         </p>
       </article>
     </div>

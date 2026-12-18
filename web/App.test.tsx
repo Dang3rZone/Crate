@@ -159,3 +159,16 @@ it('lists the essentials on their own tab, each with the reason it was picked', 
   fireEvent.click(screen.getByRole('link', { name: 'haul' }))
   expect(screen.getByRole('dialog', { name: 'haul' }).textContent).toContain('picked by Dang3rZone: Made by Dang3rZone.')
 })
+
+it('opens New from a shared link, with the day each payload was added', async () => {
+  history.replaceState(null, '', '/?list=new')
+  const today = new Date().toISOString().slice(0, 10)
+  const fresh = entry('fresh', 'love', 5)
+  serve([{ ...fresh, crate: { ...fresh.crate, first_seen: today } }, entry('old', 'curated', 900)])
+  render(<App />)
+  expect(await screen.findByText(`Added ${today}`)).toBeTruthy()
+  expect(names()).toEqual(['fresh'])
+  expect(screen.getByRole('tab', { name: 'New' }).getAttribute('aria-selected')).toBe('true')
+  expect((screen.getByRole('combobox', { name: 'Sort by' }) as HTMLSelectElement).value).toBe('added')
+  expect(location.search).toBe('?list=new')
+})
