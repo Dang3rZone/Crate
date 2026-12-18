@@ -9,14 +9,14 @@ const keep = (list: object) => localStorage.setItem('crate-list', JSON.stringify
 const kept = () => JSON.parse(localStorage.getItem('crate-list')!)
 
 // Answers like the Worker, and keeps what was sent.
-let down: boolean
+let down: boolean | number
 let sent: { method: string; path: string; ids: string[] }[]
 beforeEach(() => {
   vi.useFakeTimers()
   down = false
   sent = []
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-    if (down) return new Response('', { status: 500 })
+    if (down) return new Response('', { status: down === true ? 500 : down })
     if (!init) return Response.json({ payloads: [{ id: 'remote' }] })
     sent.push({ method: init.method!, path: new URL(url).pathname, ids: JSON.parse(init.body as string).ids })
     return Response.json(init.method === 'POST' ? { code: CODE, token: TOKEN } : {})
@@ -81,6 +81,19 @@ it('says when a save fails, keeps the change and saves it on retry', async () =>
   await act(() => list.current.retry())
   expect(list.current.error).toBeUndefined()
   expect(kept()).toMatchObject({ code: CODE, pending: false })
+})
+
+it("says when the Worker's limits refuse a save", async () => {
+  down = 429
+  const list = await open()
+  act(() => list.current.toggle('a'))
+  await wait(SAVE_DELAY)
+  expect(list.current.error).toBe('many')
+  expect(kept()).toMatchObject({ ids: ['a'], pending: true })
+
+  down = 413
+  await act(() => list.current.retry())
+  expect(list.current.error).toBe('full')
 })
 
 it('picks up changes from another device, but not right after a save here', async () => {

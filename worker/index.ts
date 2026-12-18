@@ -4,6 +4,10 @@ import type { Entry } from '../indexer/types.ts'
 const SITE = 'https://dang3rzone.github.io/Crate/'
 // The store and its dev server. Requests from outside a web page carry no origin.
 const ORIGINS = [new URL(SITE).origin, 'http://localhost:5173']
+/** More than the whole catalog would ever need, and it keeps a request small. */
+export const MAX_IDS = 200
+/** New lists one address can make in a UTC day. Editing a list doesn't count. */
+export const MAX_NEW = 10
 
 interface Saved {
   ids: string[]
@@ -12,8 +16,8 @@ interface Saved {
 }
 export interface Env {
   LISTS: {
-    get(code: string, type: 'json'): Promise<Saved | null>
-    put(code: string, value: string): Promise<void>
+    get<T = Saved>(key: string, type: 'json'): Promise<T | null>
+    put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
   }
 }
 
@@ -39,15 +43,23 @@ async function handle(request: Request, env: Env): Promise<Response> {
   async function save(code: string, key: string, answer: object): Promise<Response> {
     const body = (await request.json().catch(() => null)) as { ids?: unknown } | null
     if (!Array.isArray(body?.ids)) return fail(400, 'Send the payloads as { "ids": [] }')
+    if (body.ids.length > MAX_IDS) return fail(413, `A list holds up to ${MAX_IDS} payloads`)
     const ids = (await pick(body.ids)).map((p) => p.id)
     await env.LISTS.put(code, JSON.stringify({ ids, key } satisfies Saved))
     return Response.json({ ...answer, ids })
   }
 
   if (request.method === 'POST' && pathname === '/') {
+    // Counted by a hash of the address and the day, gone after two days. KV can lag about a minute, so a fast burst may get a few more.
+    const day = new Date().toISOString().slice(0, 10)
+    const made = `made:${day}:${await hash(request.headers.get('CF-Connecting-IP') ?? '')}`
+    const count = (await env.LISTS.get<number>(made, 'json')) || 0
+    if (count >= MAX_NEW) return fail(429, 'Too many new lists from this address today')
     const code = crypto.randomUUID().slice(-12)
     const token = crypto.randomUUID()
-    return save(code, await hash(token), { code, token })
+    const res = await save(code, await hash(token), { code, token })
+    if (res.ok) await env.LISTS.put(made, String(count + 1), { expirationTtl: 2 * 86400 })
+    return res
   }
 
   const code = pathname.match(/^\/([0-9a-f]{12})\.json$/)?.[1]

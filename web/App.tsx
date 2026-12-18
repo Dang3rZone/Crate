@@ -81,6 +81,10 @@ export function App() {
       </search>
       {failed && <p role="alert">The catalog couldn't be loaded. Try again in a moment.</p>}
       {mine.error === 'open' && <p role="alert">That edit link couldn't be opened. Try it again in a moment.</p>}
+      {mine.error === 'full' && <p role="alert">Your list is full. Take a payload off it to save it again.</p>}
+      {mine.error === 'many' && (
+        <p role="alert">Too many new lists were made from your network today. Your picks stay in this browser and save when you come back tomorrow, or open your private edit link to use a list you already have.</p>
+      )}
       {mine.error === 'save' && (
         <p role="alert">
           Your list couldn't be saved.{' '}
