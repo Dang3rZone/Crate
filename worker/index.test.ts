@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import worker, { MAX_IDS, MAX_NEW, type Env } from './index.ts'
+import worker, { type Env } from './index.ts'
+import { MAX_IDS, MAX_NEW } from './limits.ts'
 
 const entry = (id: string) => ({ id, url: `https://github.com/x/${id}`, crate: { list: 'curated', stars: 100, last_commit: '2026-12-01' } })
 const catalog = (...ids: string[]) => vi.stubGlobal('fetch', async () => Response.json({ payloads: ids.map(entry) }))

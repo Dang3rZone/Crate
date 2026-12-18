@@ -1,13 +1,10 @@
 import { source } from '../indexer/source.ts'
 import type { Entry } from '../indexer/types.ts'
+import { MAX_IDS, MAX_NEW } from './limits.ts'
 
 const SITE = 'https://dang3rzone.github.io/Crate/'
 // The store and its dev server. Requests from outside a web page carry no origin.
 const ORIGINS = [new URL(SITE).origin, 'http://localhost:5173']
-/** More than the whole catalog would ever need, and it keeps a request small. */
-export const MAX_IDS = 200
-/** New lists one address can make in a UTC day. Editing a list doesn't count. */
-export const MAX_NEW = 10
 
 interface Saved {
   ids: string[]
