@@ -2,7 +2,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { readCommunity, resolve } from './community.ts'
+import { findListed, readCommunity, resolve } from './community.ts'
 
 const NOW = Date.parse('2026-12-18')
 const ENTRY = { repo: 'dev/tool', file: 'tool_v*.elf', name: 'Tool', category: 'Homebrew', description: 'Does a thing.' }
@@ -54,6 +54,17 @@ it('says what is wrong with an entry', async () => {
   await expect(run()).rejects.toThrow('no full release')
   github()
   await expect(run()).rejects.toThrow('repo not found')
+})
+
+it('finds a new entry that is already in the store, by id or by file', async () => {
+  github(REPO, RELEASE)
+  const tool = await run()
+  const other = { ...tool, id: 'other', checksum: 'b'.repeat(64) }
+  expect(findListed(tool, [other])).toBeUndefined()
+  expect(findListed(tool, [other, { ...other, id: 'tool' }])?.id).toBe('tool')
+  expect(findListed(tool, [{ ...other, checksum: 'A'.repeat(64) }])?.id).toBe('other')
+  const unsigned = { ...tool, checksum: undefined }
+  expect(findListed(unsigned, [{ ...unsigned, id: 'other' }])).toBeUndefined()
 })
 
 it('leaves out a broken entry and keeps the rest', async () => {
