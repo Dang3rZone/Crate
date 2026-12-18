@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ steps.release.outputs.tag }}
+      # Community entries are data, so they go live when they're merged, without a release.
+      - run: git fetch --depth 1 origin main && git restore --source FETCH_HEAD community
       - uses: actions/setup-node@v5
         with:
           node-version: 24
