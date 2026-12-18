@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/crate-logo.jpg" alt="Crate" width="480"></p>
+
 # Crate
 
 A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists the community already uses, removes the repeats and keeps the payloads people actually trust. You add it to Payload Manager once and it stays up to date on its own.

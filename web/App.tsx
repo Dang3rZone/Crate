@@ -5,6 +5,7 @@ import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
 import { TabIcon } from './TabIcon.tsx'
 import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
+import logo from './crate.png'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -32,7 +33,10 @@ export function App() {
     <main>
       <header>
         <h1>
-          Crate<small>by Dang3rZone</small>
+          <img src={logo} alt="" />
+          <span>
+            Crate<small>by Dang3rZone</small>
+          </span>
         </h1>
         <button className="button" onClick={() => setAdding(true)}>
           + Add to Payload Manager

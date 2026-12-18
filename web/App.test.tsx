@@ -35,6 +35,7 @@ it('shows the Crate list first, most stars first', async () => {
   render(<App />)
   const names = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)
   expect(names).toEqual(['big', 'small'])
+  expect(screen.getByRole('heading', { level: 1 }).querySelector('img')?.getAttribute('src')).toContain('crate.png')
   expect(screen.getByRole('tab', { name: 'Crate' }).getAttribute('aria-selected')).toBe('true')
 })
 
