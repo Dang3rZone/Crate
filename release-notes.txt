@@ -1,7 +1,8 @@
-Crate 0.3.1 by Dang3rZone
+Crate 0.4.0 by Dang3rZone
 
-It's clearer how to use Crate now, and it has a logo.
+You can now get your payload in the store.
 
-- The guide walks you through it. Choose a list on your phone or PC, scan the QR code Payload Manager shows on the PS5, and paste the list there.
-- The store says what it's for at the top.
-- The store and the README show the Crate logo.
+- Fill in the form with the GitHub repo and a few details: https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml
+- You can also add it yourself with a pull request. The README in the community folder shows how.
+- You only do it once. Crate reads the version, download and checksum from your latest release every day.
+- The same rules apply to everyone, and Dang3rZone looks at each payload before it goes in. The repo has to be at least 30 days old.

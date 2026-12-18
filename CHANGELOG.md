@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (18 Dec 2026)
+
+- Check community payloads on every PR (#60)
+- Read community payloads (#59)
+- Remove the first seen seed (#61)
+- Form to suggest a payload (#58)
+
 ## 0.3.1 (18 Dec 2026)
 
 - Logo in the store and the README
