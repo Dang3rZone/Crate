@@ -1,4 +1,4 @@
-<p align="center"><img src=".github/crate-logo.jpg" alt="Crate" width="480"></p>
+<p align="center"><img src=".github/crate-logo.png" alt="Crate" width="240"></p>
 
 # Crate
 
