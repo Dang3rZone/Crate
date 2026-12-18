@@ -4,6 +4,7 @@ import { type Entry, LISTS, repoUrl } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
 import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
+import { StarButton } from './StarButton.tsx'
 
 const LIST_NOTES: Record<string, string> = {
   curated: 'In Crate because its GitHub repo has 50 stars or more.',
@@ -57,10 +58,12 @@ export function PayloadSheet({ payload, icon, onClose, picked, onPick }: Payload
       <p className="note">{LIST_NOTES[payload.crate.list]}</p>
       <div className="actions">
         <PickButton name={payload.name} picked={picked} onPick={onPick} />
+        <StarButton source={payload.source} name={payload.name} />
         <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
           ★ Star on GitHub
         </a>
       </div>
+      <p className="note">Star from here asks GitHub once, and Crate can then only star repos for you. Star on GitHub opens the repo instead.</p>
       <ReleaseNotes url={payload.url} version={payload.version} />
     </Sheet>
   )

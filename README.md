@@ -27,6 +27,10 @@ There are no accounts. A small [Worker](worker/index.ts) keeps the ids you picke
 
 A list holds up to 200 payloads, and one network can make up to 10 new lists a day. Editing a list you have doesn't count. To count new lists the Worker keeps a hash of your address for two days, never the address itself.
 
+## Star a payload
+
+A star is how a payload author knows people use their work. On a payload's page, Star from here stars its GitHub repo in one press. The first time, GitHub asks you to let Crate star repos for you, and that's all it can do. The token stays in your browser for 8 hours, and the [Worker](worker/index.ts) only trades GitHub's sign-in code for it and keeps nothing. Star on GitHub opens the repo if you'd rather not sign in.
+
 ## See what's new
 
 The store's What's new tab shows every payload added or updated in the last 30 days. To get the same in a feed reader, add `https://dang3rzone.github.io/Crate/feed.xml`.

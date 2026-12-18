@@ -16,6 +16,9 @@ export interface Env {
     get<T = Saved>(key: string, type: 'json'): Promise<T | null>
     put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
   }
+  /** The GitHub app that may only star repos. Both are Worker secrets. */
+  GITHUB_CLIENT_ID: string
+  GITHUB_CLIENT_SECRET: string
 }
 
 /** Payloads always come from the catalog, so a list can't add one of its own. A failed read throws, and Payload Manager keeps its last copy. */
@@ -33,9 +36,36 @@ async function hash(token: string): Promise<string> {
 
 const fail = (status: number, message: string) => new Response(message, { status })
 
+/**
+ * Star from the store. GET /github/login sends the visitor to GitHub, which sends them back to the store with a code.
+ * POST /github/token trades that code for a token the store keeps. The secret never leaves the Worker, and nothing is stored here.
+ */
+async function github(request: Request, env: Env, url: URL): Promise<Response> {
+  if (request.method === 'GET' && url.pathname === '/github/login') {
+    const { state = '', challenge = '', back = '' } = Object.fromEntries(url.searchParams)
+    if (!ORIGINS.some((o) => back.startsWith(`${o}/`))) return fail(400, 'Sign in from the store')
+    const to = new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID, redirect_uri: back, state, code_challenge: challenge, code_challenge_method: 'S256' })
+    return new Response(null, { status: 302, headers: { Location: `https://github.com/login/oauth/authorize?${to}` } })
+  }
+  if (request.method === 'POST' && url.pathname === '/github/token') {
+    const body = (await request.json().catch(() => null)) as { code?: unknown; verifier?: unknown } | null
+    if (typeof body?.code !== 'string' || typeof body.verifier !== 'string') return fail(400, 'Send { "code": "", "verifier": "" }')
+    const res = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code: body.code, code_verifier: body.verifier }),
+    })
+    const answer = (await res.json().catch(() => ({}))) as { access_token?: string }
+    return answer.access_token ? Response.json({ token: answer.access_token }) : fail(400, 'GitHub refused the sign-in')
+  }
+  return fail(404, 'No such page')
+}
+
 /** POST / creates a list, PUT /<code>.json saves it, GET /<code>.json is the Payload Manager source. */
 async function handle(request: Request, env: Env): Promise<Response> {
-  const { pathname } = new URL(request.url)
+  const url = new URL(request.url)
+  const { pathname } = url
+  if (pathname.startsWith('/github/')) return github(request, env, url)
 
   async function save(code: string, key: string, answer: object): Promise<Response> {
     const body = (await request.json().catch(() => null)) as { ids?: unknown } | null

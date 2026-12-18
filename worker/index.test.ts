@@ -8,7 +8,7 @@ const catalog = (...ids: string[]) => vi.stubGlobal('fetch', async () => Respons
 let env: Env
 beforeEach(() => {
   const kv = new Map<string, string>()
-  env = { LISTS: { get: async (code) => JSON.parse(kv.get(code) ?? 'null'), put: async (code, value) => void kv.set(code, value) } }
+  env = { GITHUB_CLIENT_ID: 'Iv1.app', GITHUB_CLIENT_SECRET: 'secret', LISTS: { get: async (code) => JSON.parse(kv.get(code) ?? 'null'), put: async (code, value) => void kv.set(code, value) } }
   catalog('haul', 'nanodns')
 })
 
@@ -85,6 +85,36 @@ it('limits new lists per address and day, but not edits', async () => {
   vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ['Date'] })
   expect((await send('POST', '', { ids: [] })).status).toBe(200)
   vi.useRealTimers()
+})
+
+it('sends sign-in to GitHub only from the store', async () => {
+  const login = (back: string) => send('GET', `github/login?state=s1&challenge=c1&back=${encodeURIComponent(back)}`)
+  const res = await login('https://dang3rzone.github.io/Crate/')
+  expect(res.status).toBe(302)
+  const to = new URL(res.headers.get('Location')!)
+  expect(to.origin + to.pathname).toBe('https://github.com/login/oauth/authorize')
+  expect(Object.fromEntries(to.searchParams)).toEqual({
+    client_id: 'Iv1.app',
+    redirect_uri: 'https://dang3rzone.github.io/Crate/',
+    state: 's1',
+    code_challenge: 'c1',
+    code_challenge_method: 'S256',
+  })
+  expect((await login('https://evil.example/')).status).toBe(400)
+  expect((await login('https://dang3rzone.github.io.evil.example/')).status).toBe(400)
+})
+
+it('trades a GitHub code for a token with the secret, and stores nothing', async () => {
+  let asked: URLSearchParams | undefined
+  vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+    asked = init.body as URLSearchParams
+    return Response.json(asked.get('code') === 'good' ? { access_token: 'ghu_x' } : { error: 'bad_verification_code' })
+  })
+  const res = await send('POST', 'github/token', { code: 'good', verifier: 'v1' })
+  expect(await res.json()).toEqual({ token: 'ghu_x' })
+  expect(Object.fromEntries(asked!)).toEqual({ client_id: 'Iv1.app', client_secret: 'secret', code: 'good', code_verifier: 'v1' })
+  expect((await send('POST', 'github/token', { code: 'old', verifier: 'v1' })).status).toBe(400)
+  expect((await send('POST', 'github/token', { code: 'good' })).status).toBe(400)
 })
 
 it('takes edits from the store and refuses other sites', async () => {
