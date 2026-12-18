@@ -16,7 +16,7 @@ export const LISTS = [
 
 // What the feed holds, across every list. It's only a tab in the store, not a Payload Manager source.
 export const NEWS = 'news'
-export const TABS = [...LISTS, { id: NEWS, label: "What's new" }]
+export const TABS = [...LISTS, { id: NEWS, label: "What's new" }] as const
 
 async function json<T>(file: string): Promise<T> {
   const res = await fetch(file)

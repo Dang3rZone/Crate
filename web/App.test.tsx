@@ -198,3 +198,12 @@ it('still links to the release when its notes fail to load', async () => {
   expect(await screen.findByText('No release notes to show here.')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'See the release on GitHub' }).getAttribute('href')).toBe('https://github.com/o/haul/releases/tag/v1')
 })
+
+it('gives each tab its own icon, kept out of its name', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  await screen.findByText('haul')
+  const tabs = screen.getAllByRole('tab')
+  expect(tabs.map((t) => t.textContent)).toEqual(['Essentials', 'Crate', 'Needs love', "What's new"])
+  expect(new Set(tabs.map((t) => t.querySelector('svg[aria-hidden="true"] path')?.getAttribute('d'))).size).toBe(4)
+})
