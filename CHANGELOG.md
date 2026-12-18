@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (18 Dec 2026)
+
+- Icons and a hover for the tabs (#50)
+- Leave out replaced payloads and pre-releases (#30)
+- Release notes on the payload page (#48)
+- What's new tab and Atom feed (#12, #13)
+- First seen dates, and one date format for every source (#11)
+- Essentials, a starter set picked by hand (#43)
+
 ## 0.2.0 (18 Dec 2026)
 
 - Add to Payload Manager guide (#10)

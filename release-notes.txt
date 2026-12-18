@@ -1,8 +1,9 @@
-Crate 0.2.0 by Dang3rZone
+Crate 0.3.0 by Dang3rZone
 
-Crate now has a store. Open https://dang3rzone.github.io/Crate/ to browse every payload Crate lists.
+See what's new and what changed. Open https://dang3rzone.github.io/Crate/ and go to What's new.
 
-- Search for what you need, filter by category or stars, and sort by stars, last update or name.
-- Every payload has its own page with all its details and a button to star it on GitHub.
-- The Add to Payload Manager button gives you both lists, ready to copy into Payload Manager.
-- Payloads listed twice and category typos from the sources are cleaned up.
+- What's new shows every payload added or updated in the last 30 days, newest first. You can follow it in a feed reader too.
+- Every payload page now shows what changed in its latest listed version.
+- New here? Essentials is a short starter set picked by Dang3rZone, each with the reason it's there. It's also its own source for Payload Manager.
+- Payloads that a newer one replaced are left out, so there's less to choose from. If you installed one from Crate it keeps working, but Crate won't update it anymore. The README says which ones and why.
+- The tabs have icons now.
