@@ -4,6 +4,8 @@ import { type Entry, LISTS, repoUrl } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
 import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
+import { StarToggle } from './StarToggle.tsx'
+import type { StarProps } from './useStars.ts'
 import { t } from './i18n.ts'
 
 const LIST_NOTES: Record<string, string> = {
@@ -15,13 +17,15 @@ interface PayloadSheetProps extends PickProps {
   payload: Entry
   icon?: string
   onClose: () => void
+  star: StarProps
 }
 
-export function PayloadSheet({ payload, icon, onClose, picked, onPick }: PayloadSheetProps) {
+export function PayloadSheet({ payload, icon, onClose, picked, onPick, star }: PayloadSheetProps) {
   const rows: [string, string | undefined][] = [
     [t('Version'), payload.version],
     [t('Author'), payload.author],
-    [t('Stars'), String(payload.crate.stars)],
+    [t('GitHub stars'), String(payload.crate.stars)],
+    [t('Crate stars'), String(star.count)],
     [t('Updated'), payload.last_update],
     [t('Last commit'), payload.crate.last_commit],
     [t('File'), payload.filename],
@@ -58,6 +62,7 @@ export function PayloadSheet({ payload, icon, onClose, picked, onPick }: Payload
       <p className="note">{t(LIST_NOTES[payload.crate.list] ?? '')}</p>
       <div className="actions">
         <PickButton name={payload.name} picked={picked} onPick={onPick} />
+        <StarToggle name={payload.name} {...star} />
         <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
           {t('★ Star on GitHub')}
         </a>

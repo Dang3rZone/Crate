@@ -2,6 +2,8 @@ import { type CSSProperties, useState } from 'react'
 import { latest } from '../indexer/latest.ts'
 import { type Entry, LISTS, initials } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
+import { StarToggle } from './StarToggle.tsx'
+import type { StarProps } from './useStars.ts'
 import { t } from './i18n.ts'
 
 // Muted tape colours. A category always gets the same one, so a colour means something across the store.
@@ -30,9 +32,10 @@ interface CardProps extends PickProps {
   icon?: string
   href: string
   onOpen: () => void
+  star: StarProps
 }
 
-export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps) {
+export function Card({ payload, icon, href, onOpen, picked, onPick, star }: CardProps) {
   const list = LISTS.find((l) => l.id === payload.crate.list)
   const { date, isNew } = latest(payload)
   return (
@@ -64,10 +67,13 @@ export function Card({ payload, icon, href, onOpen, picked, onPick }: CardProps)
           </div>
         </div>
         <p className="description">{payload.description}</p>
-        <PickButton name={payload.name} picked={picked} onPick={onPick} />
+        <div className="actions">
+          <PickButton name={payload.name} picked={picked} onPick={onPick} />
+          <StarToggle name={payload.name} {...star} />
+        </div>
         <p className="meta">
           <span>
-            <span aria-hidden="true">★ </span>
+            GitHub <span aria-hidden="true">★ </span>
             {payload.crate.stars}
             <span className="sr-only"> {t('stars')}</span>
           </span>
