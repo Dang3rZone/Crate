@@ -19,6 +19,7 @@ export const ES: Record<string, string> = {
   'Most stars': 'Más estrellas',
   'Recently updated': 'Actualizados hace poco',
   Name: 'Nombre',
+  'Most starred on Crate': 'Más estrellas en Crate',
 
   // Lists and tabs
   Essentials: 'Imprescindibles',
@@ -52,7 +53,9 @@ export const ES: Record<string, string> = {
   Updated: 'Actualizado',
   Version: 'Versión',
   Author: 'Autor',
-  Stars: 'Estrellas',
+  'GitHub stars': 'Estrellas en GitHub',
+  'Crate stars': 'Estrellas en Crate',
+  'Star on Crate: {name}, {n} stars': 'Dar estrella en Crate: {name}, {n} estrellas',
   'Last commit': 'Último commit',
   'Essential, picked by Dang3rZone:': 'Imprescindible, elegido por Dang3rZone:',
   'In Crate because its GitHub repo has 50 stars or more.': 'Está en Crate porque su repo de GitHub tiene 50 estrellas o más.',

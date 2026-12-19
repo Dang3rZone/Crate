@@ -7,5 +7,21 @@
 			"binding": "LISTS",
 			"id": "527efb055f1649489df1ec302f23cde6"
 		}
+	],
+	// Crate stars. The first deploy creates the database and writes its id here.
+	"d1_databases": [
+		{
+			"binding": "STARS",
+			"database_name": "crate-stars",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Star presses per address and Cloudflare location, counted in memory and never stored.
+	"ratelimits": [
+		{
+			"name": "STAR_LIMIT",
+			"namespace_id": "1001",
+			"simple": { "limit": 30, "period": 60 }
+		}
 	]
 }

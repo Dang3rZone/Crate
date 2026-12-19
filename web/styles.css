@@ -112,6 +112,8 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .pick { position: relative; z-index: 1; align-self: flex-start; min-height: 44px; margin-bottom: 12px; padding: 0 12px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--kraft); font: 600 0.85rem/1 var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .actions .pick { margin: 0; }
+.card .actions { position: relative; z-index: 1; margin-bottom: 12px; }
+.pick[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .mine { max-width: 720px; }
 
 /* Add to Payload Manager */

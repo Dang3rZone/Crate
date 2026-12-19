@@ -8,6 +8,7 @@ import { TabIcon } from './TabIcon.tsx'
 import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 import logo from './crate.png'
 import { useMyList } from './useMyList.ts'
+import { useStars } from './useStars.ts'
 import { t } from './i18n.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
@@ -18,6 +19,7 @@ export function App() {
   const [query, setQuery] = useState(() => readQuery(location.search))
   const [adding, setAdding] = useState(false)
   const mine = useMyList()
+  const stars = useStars()
   const update = (patch: Partial<Query>) => setQuery((q) => ({ ...q, ...patch }))
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function App() {
 
   const payloads = catalog?.payloads ?? []
   const categories = [...new Set(payloads.filter((p) => inList(p, query.list, mine.ids)).map((p) => p.category))].sort()
-  const shown = select(payloads, query, mine.ids)
+  const shown = select(payloads, query, mine.ids, stars.counts)
   const opened = payloads.find((p) => p.id === query.open)
   const iconOf = (p: (typeof payloads)[number]) => (p.icon_key && catalog?.icons[p.icon_key]) || avatarUrl(p.source)
   // Arrow keys move between tabs and open the one they land on. Tab goes on to the search.
@@ -42,7 +44,11 @@ export function App() {
     update({ list: tab.id, category: '' })
     e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[TABS.indexOf(tab)]?.focus()
   }
-  const pick = (p: (typeof payloads)[number]) => ({ picked: mine.ids.includes(p.id), onPick: () => mine.toggle(p.id) })
+  const pick = (p: (typeof payloads)[number]) => ({
+    picked: mine.ids.includes(p.id),
+    onPick: () => mine.toggle(p.id),
+    star: { count: stars.counts[p.id] ?? 0, on: stars.starred(p.id), onToggle: () => stars.toggle(p.id) },
+  })
 
   return (
     <main>

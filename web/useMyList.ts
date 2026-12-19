@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from './i18n.ts'
 
-const API = 'https://crate.dang3rzone.workers.dev/'
+export const API = 'https://crate.dang3rzone.workers.dev/'
 const KEY = 'crate-list'
 /** Several clicks go out as one save. */
 export const SAVE_DELAY = 2000

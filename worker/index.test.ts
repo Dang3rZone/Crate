@@ -5,10 +5,32 @@ import { MAX_IDS, MAX_NEW } from './limits.ts'
 const entry = (id: string) => ({ id, url: `https://github.com/x/${id}`, crate: { list: 'curated', stars: 100, last_commit: '2026-12-01' } })
 const catalog = (...ids: string[]) => vi.stubGlobal('fetch', async () => Response.json({ payloads: ids.map(entry) }))
 
+// Stands in for D1 and the rate limiter, answering the Worker's few queries from a map.
+let counts: Map<string, number>
+let allowed: number
+const STARS: Env['STARS'] = {
+  prepare(sql: string) {
+    let id = ''
+    const statement = {
+      bind: (value: unknown) => ((id = String(value)), statement),
+      all: async <T,>() => ({ results: [...counts].filter(([, n]) => n > 0).map(([id, n]) => ({ id, n })) as T[] }),
+      first: async <T,>() => {
+        if (sql.startsWith('INSERT')) counts.set(id, (counts.get(id) ?? 0) + 1)
+        else if (!counts.has(id)) return null
+        else counts.set(id, Math.max(counts.get(id)! - 1, 0))
+        return { n: counts.get(id) } as T
+      },
+    }
+    return statement
+  },
+}
+
 let env: Env
 beforeEach(() => {
   const kv = new Map<string, string>()
-  env = { LISTS: { get: async (code) => JSON.parse(kv.get(code) ?? 'null'), put: async (code, value) => void kv.set(code, value) } }
+  counts = new Map()
+  allowed = Infinity
+  env = { STARS, STAR_LIMIT: { limit: async () => ({ success: allowed-- > 0 }) }, LISTS: { get: async (code) => JSON.parse(kv.get(code) ?? 'null'), put: async (code, value) => void kv.set(code, value) } }
   catalog('haul', 'nanodns')
 })
 
@@ -85,6 +107,26 @@ it('limits new lists per address and day, but not edits', async () => {
   vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ['Date'] })
   expect((await send('POST', '', { ids: [] })).status).toBe(200)
   vi.useRealTimers()
+})
+
+it('counts Crate stars per payload and gives them back', async () => {
+  expect((await send('PUT', 'stars/haul')).status).toBe(200)
+  await send('PUT', 'stars/haul')
+  expect(await (await send('PUT', 'stars/nanodns')).json()).toEqual({ id: 'nanodns', n: 1 })
+  expect(await (await send('DELETE', 'stars/haul')).json()).toEqual({ id: 'haul', n: 1 })
+  expect(await (await send('GET', 'stars')).json()).toEqual({ haul: 1, nanodns: 1 })
+  await send('DELETE', 'stars/nanodns')
+  expect(await (await send('DELETE', 'stars/nanodns')).json()).toEqual({ id: 'nanodns', n: 0 })
+  expect(await (await send('GET', 'stars')).json()).toEqual({ haul: 1 })
+})
+
+it('only stars payloads in the catalog, and slows down fast presses', async () => {
+  expect((await send('PUT', 'stars/evil')).status).toBe(404)
+  expect((await send('POST', 'stars/haul')).status).toBe(404)
+  allowed = 1
+  expect((await send('PUT', 'stars/haul')).status).toBe(200)
+  expect((await send('PUT', 'stars/haul')).status).toBe(429)
+  expect(counts.get('haul')).toBe(1)
 })
 
 it('takes edits from the store and refuses other sites', async () => {

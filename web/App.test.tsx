@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import type { Entry } from './catalog.ts'
@@ -281,6 +281,32 @@ it('reads a card\'s stars as a number of stars', async () => {
   serve([entry('haul', 'curated', 122)])
   render(<App />)
   const card = (await screen.findByRole('link', { name: 'haul' })).closest('article')!
-  expect(card.querySelector('.meta span')?.textContent).toBe('★ 122 stars')
+  expect(card.querySelector('.meta span')?.textContent).toBe('GitHub ★ 122 stars')
   expect(within(card).getByText('★', { exact: false }).getAttribute('aria-hidden')).toBe('true')
+})
+
+it('stars a payload on Crate, remembers it in this browser and sorts by Crate stars', async () => {
+  const sent: string[] = []
+  const counts: Record<string, number> = { big: 1 }
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('big', 'curated', 900), entry('small', 'curated', 60)] }, 'icons.json': { icons: {} } }
+    if (url in files) return Response.json(files[url])
+    if (url.endsWith('/stars')) return Response.json(counts)
+    sent.push(`${init?.method} ${url.split('/').pop()}`)
+    counts.small = (counts.small ?? 0) + (init?.method === 'PUT' ? 1 : -1)
+    return Response.json({ n: counts.small })
+  })
+  render(<App />)
+  const star = await screen.findByRole('button', { name: 'Star on Crate: small, 0 stars' })
+  await act(async () => fireEvent.click(star))
+  expect(sent).toEqual(['PUT small'])
+  expect(screen.getByRole('button', { name: 'Star on Crate: small, 1 stars' }).getAttribute('aria-pressed')).toBe('true')
+  expect(JSON.parse(localStorage.getItem('crate-stars')!)).toEqual(['small'])
+
+  counts.small = 5
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'crate' } })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Star on Crate: small, 1 stars' })))
+  expect(sent).toEqual(['PUT small', 'DELETE small'])
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['small', 'big'])
+  expect(JSON.parse(localStorage.getItem('crate-stars')!)).toEqual([])
 })

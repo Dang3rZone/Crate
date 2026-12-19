@@ -16,6 +16,15 @@ export interface Env {
     get<T = Saved>(key: string, type: 'json'): Promise<T | null>
     put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
   }
+  /** Crate stars: one row per payload with its count. */
+  STARS: {
+    prepare(sql: string): { bind(...values: unknown[]): Statement } & Statement
+  }
+  STAR_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> }
+}
+interface Statement {
+  all<T>(): Promise<{ results: T[] }>
+  first<T>(): Promise<T | null>
 }
 
 /** Payloads always come from the catalog, so a list can't add one of its own. A failed read throws, and Payload Manager keeps its last copy. */
@@ -33,9 +42,35 @@ async function hash(token: string): Promise<string> {
 
 const fail = (status: number, message: string) => new Response(message, { status })
 
+/**
+ * Crate stars. GET /stars is every count, PUT /stars/<id> stars a payload and DELETE /stars/<id> takes the star back.
+ * Who starred what lives only in the visitor's browser. The Worker keeps a count per payload and nothing about anyone.
+ */
+async function stars(request: Request, env: Env, pathname: string): Promise<Response> {
+  if (pathname === '/stars' && request.method === 'GET') {
+    const { results } = await env.STARS.prepare('SELECT id, n FROM stars WHERE n > 0').all<{ id: string; n: number }>()
+    return Response.json(Object.fromEntries(results.map((r) => [r.id, r.n])), { headers: { 'Cache-Control': 'max-age=60' } })
+  }
+  const id = pathname.match(/^\/stars\/([\w.-]+)$/)?.[1]
+  if (!id || (request.method !== 'PUT' && request.method !== 'DELETE')) return fail(404, 'No such page')
+  // The address only picks a counter Cloudflare keeps in memory for a minute.
+  const { success } = await env.STAR_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
+  if (!success) return fail(429, 'Too many stars at once, try again in a minute')
+  if (!(await pick([id])).length) return fail(404, 'No such payload')
+  const row = await env.STARS.prepare(
+    request.method === 'PUT'
+      ? 'INSERT INTO stars (id, n) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET n = n + 1 RETURNING n'
+      : 'UPDATE stars SET n = max(n - 1, 0) WHERE id = ?1 RETURNING n',
+  )
+    .bind(id)
+    .first<{ n: number }>()
+  return Response.json({ id, n: row?.n ?? 0 })
+}
+
 /** POST / creates a list, PUT /<code>.json saves it, GET /<code>.json is the Payload Manager source. */
 async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url)
+  if (pathname === '/stars' || pathname.startsWith('/stars/')) return stars(request, env, pathname)
 
   async function save(code: string, key: string, answer: object): Promise<Response> {
     const body = (await request.json().catch(() => null)) as { ids?: unknown } | null
@@ -78,7 +113,7 @@ export default {
     const res = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await handle(request, env)
     if (known) {
       res.headers.set('Access-Control-Allow-Origin', origin)
-      res.headers.set('Access-Control-Allow-Methods', 'PUT')
+      res.headers.set('Access-Control-Allow-Methods', 'PUT, DELETE')
       res.headers.set('Access-Control-Allow-Headers', 'Authorization')
     }
     return res

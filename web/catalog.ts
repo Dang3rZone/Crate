@@ -50,8 +50,12 @@ export function inList(p: Entry, list: string, mine: string[] = []): boolean {
   return p.crate.list === list
 }
 
+/** Crate stars by payload id, from the Worker. */
+type Counts = Record<string, number>
+
 export const SORTS = {
   stars: { label: 'Most stars', compare: (a: Entry, b: Entry) => b.crate.stars - a.crate.stars },
+  crate: { label: 'Most starred on Crate', compare: (a: Entry, b: Entry, c: Counts) => (c[b.id] ?? 0) - (c[a.id] ?? 0) || b.crate.stars - a.crate.stars },
   updated: { label: 'Recently updated', compare: (a: Entry, b: Entry) => latest(b).date.localeCompare(latest(a).date) },
   name: { label: 'Name', compare: (a: Entry, b: Entry) => a.name.localeCompare(b.name) },
 }
@@ -98,7 +102,7 @@ export function writeQuery(query: Query): string {
 }
 
 /** Every word must appear somewhere in the name, description, category or author. */
-export function select(payloads: Entry[], query: Query, mine: string[] = []): Entry[] {
+export function select(payloads: Entry[], query: Query, mine: string[] = [], counts: Counts = {}): Entry[] {
   const words = query.q.toLowerCase().split(/\s+/).filter(Boolean)
   return payloads
     .filter((p) => inList(p, query.list, mine))
@@ -108,7 +112,7 @@ export function select(payloads: Entry[], query: Query, mine: string[] = []): En
       const text = [p.name, p.description, p.category, p.author].join(' ').toLowerCase()
       return words.every((w) => text.includes(w))
     })
-    .sort(SORTS[sortOf(query)].compare)
+    .sort((a, b) => SORTS[sortOf(query)].compare(a, b, counts))
 }
 
 /** The repo's front page, where GitHub's own Star button is. */
