@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { releaseOf } from './catalog.ts'
+import { t } from './i18n.ts'
 
 /** GitHub turns the markdown into plain text, so nothing from a release is ever rendered as HTML. */
 async function fetchNotes(api: string): Promise<string> {
@@ -21,10 +22,10 @@ export function ReleaseNotes({ url, version }: { url: string; version: string })
   return (
     release && (
       <section>
-        <h3>What changed in {version}</h3>
-        <p className="notes">{notes === undefined ? 'Loading…' : notes || 'No release notes to show here.'}</p>
+        <h3>{t('What changed in {version}', { version })}</h3>
+        <p className="notes">{notes === undefined ? t('Loading…') : notes || t('No release notes to show here.')}</p>
         <a href={release.page} target="_blank" rel="noopener noreferrer">
-          See the release on GitHub
+          {t('See the release on GitHub')}
         </a>
       </section>
     )

@@ -8,6 +8,7 @@ import { TabIcon } from './TabIcon.tsx'
 import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
 import logo from './crate.png'
 import { useMyList } from './useMyList.ts'
+import { t } from './i18n.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 
@@ -49,13 +50,13 @@ export function App() {
         <h1>
           <img src={logo} alt="" />
           <span>
-            Crate<small>by Dang3rZone</small>
+            Crate<small>{t('by Dang3rZone')}</small>
           </span>
         </h1>
         <button className="button" onClick={() => setAdding(true)}>
-          + Add to Payload Manager
+          {t('+ Add to Payload Manager')}
         </button>
-        <nav role="tablist" aria-label="Lists" onKeyDown={moveTab}>
+        <nav role="tablist" aria-label={t('Lists')} onKeyDown={moveTab}>
           {TABS.map((l) => (
             <button
               key={l.id}
@@ -65,63 +66,65 @@ export function App() {
               onClick={() => update({ list: l.id, category: '' })}
             >
               <TabIcon id={l.id} />
-              {l.label}
+              {t(l.label)}
             </button>
           ))}
         </nav>
       </header>
-      <p>Find payloads here, add a list once, and Payload Manager installs and updates them on your PS5.</p>
+      <p>{t('Find payloads here, add a list once, and Payload Manager installs and updates them on your PS5.')}</p>
       <search className="filters">
-        <input type="search" aria-label="Search payloads" placeholder="What do you need?" value={query.q} onChange={(e) => update({ q: e.target.value })} />
+        <input type="search" aria-label={t('Search payloads')} placeholder={t('What do you need?')} value={query.q} onChange={(e) => update({ q: e.target.value })} />
         <div className="chips">
           {['', ...categories].map((c) => (
             <button key={c} aria-pressed={query.category === c} onClick={() => update({ category: c })}>
-              {c || 'All'}
+              {c || t('All')}
             </button>
           ))}
         </div>
-        <select aria-label="Minimum stars" value={query.minStars} onChange={(e) => update({ minStars: Number(e.target.value) })}>
+        <select aria-label={t('Minimum stars')} value={query.minStars} onChange={(e) => update({ minStars: Number(e.target.value) })}>
           {MIN_STARS.map((n) => (
             <option key={n} value={n}>
-              {n ? `${n}+ stars` : 'Any stars'}
+              {n ? t('{n}+ stars', { n }) : t('Any stars')}
             </option>
           ))}
         </select>
-        <select aria-label="Sort by" value={sortOf(query)} onChange={(e) => update({ sort: e.target.value as Sort })}>
+        <select aria-label={t('Sort by')} value={sortOf(query)} onChange={(e) => update({ sort: e.target.value as Sort })}>
           {Object.entries(SORTS).map(([id, s]) => (
             <option key={id} value={id}>
-              {s.label}
+              {t(s.label)}
             </option>
           ))}
         </select>
       </search>
-      {failed && <p role="alert">The catalog couldn't be loaded. Try again in a moment.</p>}
-      {mine.error === 'open' && <p role="alert">That edit link couldn't be opened. Try it again in a moment.</p>}
-      {mine.error === 'full' && <p role="alert">Your list is full. Take a payload off it to save it again.</p>}
+      {failed && <p role="alert">{t("The catalog couldn't be loaded. Try again in a moment.")}</p>}
+      {mine.error === 'open' && <p role="alert">{t("That edit link couldn't be opened. Try it again in a moment.")}</p>}
+      {mine.error === 'full' && <p role="alert">{t('Your list is full. Take a payload off it to save it again.')}</p>}
       {mine.error === 'many' && (
-        <p role="alert">Too many new lists were made from your network today. Your picks stay in this browser and save when you come back tomorrow, or open your private edit link to use a list you already have.</p>
+        <p role="alert">
+          {t('Too many new lists were made from your network today. Your picks stay in this browser and save when you come back tomorrow, or open your private edit link to use a list you already have.')}
+        </p>
       )}
       {mine.error === 'save' && (
         <p role="alert">
-          Your list couldn't be saved.{' '}
+          {t("Your list couldn't be saved.")}{' '}
           <button className="link" onClick={mine.retry}>
-            Try again
+            {t('Try again')}
           </button>
         </p>
       )}
       {query.list === MINE && <MyList {...mine} />}
-      {!catalog && !failed && <p>Loading payloads…</p>}
+      {!catalog && !failed && <p>{t('Loading payloads…')}</p>}
       {catalog && (query.list !== MINE || mine.ids.length > 0) && (
         <p className="count" aria-live="polite">
-          {shown.length ? `${shown.length} payloads` : 'Nothing matches.'}{' '}
+          {shown.length ? t('{n} payloads', { n: shown.length }) : t('Nothing matches.')}{' '}
           {!shown.length && (
             <button className="link" onClick={() => setQuery({ ...DEFAULT_QUERY, list: query.list })}>
-              Clear filters
+              {t('Clear filters')}
             </button>
           )}
           {query.list === NEWS && (
             <a className="link" href="feed.xml">
-              Follow in a feed reader
+              {t('Follow in a feed reader')}
             </a>
           )}
         </p>

@@ -4,6 +4,7 @@ import { type Entry, LISTS, repoUrl } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
 import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
+import { t } from './i18n.ts'
 
 const LIST_NOTES: Record<string, string> = {
   curated: 'In Crate because its GitHub repo has 50 stars or more.',
@@ -18,12 +19,12 @@ interface PayloadSheetProps extends PickProps {
 
 export function PayloadSheet({ payload, icon, onClose, picked, onPick }: PayloadSheetProps) {
   const rows: [string, string | undefined][] = [
-    ['Version', payload.version],
-    ['Author', payload.author],
-    ['Stars', String(payload.crate.stars)],
-    ['Updated', payload.last_update],
-    ['Last commit', payload.crate.last_commit],
-    ['File', payload.filename],
+    [t('Version'), payload.version],
+    [t('Author'), payload.author],
+    [t('Stars'), String(payload.crate.stars)],
+    [t('Updated'), payload.last_update],
+    [t('Last commit'), payload.crate.last_commit],
+    [t('File'), payload.filename],
   ]
 
   return (
@@ -35,7 +36,7 @@ export function PayloadSheet({ payload, icon, onClose, picked, onPick }: Payload
         <Icon name={payload.name} src={icon} />
         <div className="title">
           <h2>{payload.name}</h2>
-          <p className={`stamp-inline stamp-${payload.crate.list}`}>{LISTS.find((l) => l.id === payload.crate.list)?.label}</p>
+          <p className={`stamp-inline stamp-${payload.crate.list}`}>{t(LISTS.find((l) => l.id === payload.crate.list)?.label ?? '')}</p>
         </div>
       </div>
       <p>{payload.description}</p>
@@ -51,14 +52,14 @@ export function PayloadSheet({ payload, icon, onClose, picked, onPick }: Payload
       </dl>
       {payload.crate.essential && (
         <p className="note">
-          <strong>Essential, picked by Dang3rZone:</strong> {payload.crate.essential}
+          <strong>{t('Essential, picked by Dang3rZone:')}</strong> {payload.crate.essential}
         </p>
       )}
-      <p className="note">{LIST_NOTES[payload.crate.list]}</p>
+      <p className="note">{t(LIST_NOTES[payload.crate.list] ?? '')}</p>
       <div className="actions">
         <PickButton name={payload.name} picked={picked} onPick={onPick} />
         <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
-          ★ Star on GitHub
+          {t('★ Star on GitHub')}
         </a>
       </div>
       <ReleaseNotes url={payload.url} version={payload.version} />
