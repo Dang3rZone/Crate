@@ -49,7 +49,8 @@ const fail = (status: number, message: string) => new Response(message, { status
 async function stars(request: Request, env: Env, pathname: string): Promise<Response> {
   if (pathname === '/stars' && request.method === 'GET') {
     const { results } = await env.STARS.prepare('SELECT id, n FROM stars WHERE n > 0').all<{ id: string; n: number }>()
-    return Response.json(Object.fromEntries(results.map((r) => [r.id, r.n])), { headers: { 'Cache-Control': 'max-age=60' } })
+    // Never cached, or a reload right after a star would show the count from before it.
+    return Response.json(Object.fromEntries(results.map((r) => [r.id, r.n])), { headers: { 'Cache-Control': 'no-store' } })
   }
   const id = pathname.match(/^\/stars\/([\w.-]+)$/)?.[1]
   if (!id || (request.method !== 'PUT' && request.method !== 'DELETE')) return fail(404, 'No such page')
