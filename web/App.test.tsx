@@ -310,3 +310,14 @@ it('stars a payload on Crate, remembers it in this browser and sorts by Crate st
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['small', 'big'])
   expect(JSON.parse(localStorage.getItem('crate-stars')!)).toEqual([])
 })
+
+it('links to the payload request form from the header, the footer and an empty search', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  await screen.findByText('haul')
+  const form = 'https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml'
+  expect(screen.getByRole('link', { name: 'Suggest a payload' }).getAttribute('href')).toBe(form)
+  expect(screen.getByRole('link', { name: 'Suggest it on GitHub' }).getAttribute('href')).toBe(form)
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing like this' } })
+  expect(screen.getAllByRole('link', { name: 'Suggest a payload' })).toHaveLength(2)
+})

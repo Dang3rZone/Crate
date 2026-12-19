@@ -81,7 +81,7 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .slip, [role='tab'] { transition: none; }
+  .card, .slip, [role='tab'], .button { transition: none; }
 }
 
 /* The name link covers the whole label, so any press on it opens the payload. */
@@ -106,6 +106,17 @@ h1 small { display: block; margin-top: 4px; font: 400 0.75rem/1 var(--font); let
 .sheet section a { color: var(--copper-text); font-size: 0.85rem; }
 .notes { margin: 0 0 12px; overflow-wrap: anywhere; font-size: 0.85rem; white-space: pre-line; }
 .note { color: var(--muted); font-size: 0.8rem; }
+.button { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+/* Suggest a payload: a paper label with a dashed edge, like the cards, next to the copper action. */
+.button.secondary { border-style: dashed; background: var(--paper); color: var(--ink); }
+/* Picked up like a label, the same as the tabs. Only for a real pointer, since touch leaves the hover on after a tap. */
+@media (hover: hover) {
+  .button:hover { transform: translate(-1px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .button.secondary:hover { transform: translateY(-3px) rotate(-1.5deg); }
+}
+.button:active { transform: translate(3px, 3px); box-shadow: none; }
+footer { margin-top: 48px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 0.85rem; }
+footer a { color: var(--copper-text); }
 .button { display: inline-flex; justify-content: center; cursor: pointer; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--copper); color: var(--paper); font: 600 1rem/1 var(--font-head); letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); }
 
 /* My list. The button sits above the name link that covers the card. */
