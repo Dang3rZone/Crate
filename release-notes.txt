@@ -1,8 +1,7 @@
-Crate 0.5.0 by Dang3rZone
+Crate 1.0.0 by Dang3rZone
 
-Make your own list. One URL in Payload Manager with only the payloads you picked, always current.
+Crate is ready for everyone. The store speaks Spanish and works with a keyboard and a screen reader.
 
-- Press Add to my list on any payload, then add the URL from the My list tab to Payload Manager once.
-- Change the list whenever you like. The URL stays the same and your PS5 picks up changes within a few hours, or right away after Clear Cache.
-- Keep the private edit link to change your list from another device or after clearing your browser.
-- No accounts. The payloads always come from the Crate catalog.
+- The store shows in Spanish when that's your browser's first language.
+- Use the arrow keys to move between tabs. Tab stays inside an open payload until you close it.
+- Screen readers hear star counts as stars, and every text passes AA contrast.

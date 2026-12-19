@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (19 Dec 2026)
+
+- The store in Spanish (#18)
+- Accessibility pass (#17)
+
 ## 0.5.0 (18 Dec 2026)
 
 - Limits for personal lists (#16)
