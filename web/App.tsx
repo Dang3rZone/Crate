@@ -12,6 +12,8 @@ import { useStars } from './useStars.ts'
 import { t } from './i18n.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
+/** The GitHub form for a payload request. A GitHub account is expected, the same one that stars a dev's repo. */
+export const SUGGEST = 'https://github.com/Dang3rZone/Crate/issues/new?template=payload.yml'
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog>()
@@ -62,6 +64,9 @@ export function App() {
         <button className="button" onClick={() => setAdding(true)}>
           {t('+ Add to Payload Manager')}
         </button>
+        <a className="button secondary" href={SUGGEST} target="_blank" rel="noopener noreferrer">
+          {t('Suggest a payload')}
+        </a>
         <nav role="tablist" aria-label={t('Lists')} onKeyDown={moveTab}>
           {TABS.map((l) => (
             <button
@@ -128,6 +133,14 @@ export function App() {
               {t('Clear filters')}
             </button>
           )}
+          {!shown.length && (
+            <>
+              {' '}
+              <a className="link" href={SUGGEST} target="_blank" rel="noopener noreferrer">
+                {t('Suggest a payload')}
+              </a>
+            </>
+          )}
           {query.list === NEWS && (
             <a className="link" href="feed.xml">
               {t('Follow in a feed reader')}
@@ -153,6 +166,15 @@ export function App() {
           <PayloadSheet payload={opened} icon={iconOf(opened)} onClose={() => update({ open: '' })} {...pick(opened)} />
         </Safe>
       )}
+      <footer>
+        <p>
+          {t('Missing a payload?')}{' '}
+          <a href={SUGGEST} target="_blank" rel="noopener noreferrer">
+            {t('Suggest it on GitHub')}
+          </a>
+          {t(', and Dang3rZone reads every request.')}
+        </p>
+      </footer>
       {adding && <AddGuide myUrl={mine.url} onClose={() => setAdding(false)} />}
     </main>
   )
