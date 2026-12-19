@@ -1,7 +1,7 @@
-Crate 1.0.0 by Dang3rZone
+Crate 1.1.0 by Dang3rZone
 
-Crate is ready for everyone. The store speaks Spanish and works with a keyboard and a screen reader.
+Star the payloads you like, right in the store.
 
-- The store shows in Spanish when that's your browser's first language.
-- Use the arrow keys to move between tabs. Tab stays inside an open payload until you close it.
-- Screen readers hear star counts as stars, and every text passes AA contrast.
+- Press the star on any payload to star it on Crate. Press it again to take the star back.
+- Sort by Most starred on Crate to see what people here like.
+- No sign-in and no cookies. Your browser remembers your stars, and Crate only keeps a count per payload.

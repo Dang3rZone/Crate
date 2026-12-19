@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (19 Dec 2026)
+
+- Crate stars (#76)
+
 ## 1.0.0 (19 Dec 2026)
 
 - The store in Spanish (#18)
