@@ -55,12 +55,17 @@ export function App() {
   return (
     <main>
       <header>
-        <h1>
-          <img src={logo} alt="" />
-          <span>
-            Crate<small>{t('by Dang3rZone')}</small>
-          </span>
-        </h1>
+        <div className="brand">
+          <h1>
+            <img src={logo} alt="" />
+            <span>
+              Crate<small>{t('by Dang3rZone')}</small>
+            </span>
+          </h1>
+          <a className="star-crate" href="https://github.com/Dang3rZone/Crate" target="_blank" rel="noopener noreferrer">
+            {t('Did Crate help you?')} <span aria-hidden="true">★</span> {t('Star it on GitHub')}
+          </a>
+        </div>
         <button className="button" onClick={() => setAdding(true)}>
           {t('+ Add to Payload Manager')}
         </button>

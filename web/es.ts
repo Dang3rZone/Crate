@@ -5,6 +5,8 @@
 export const ES: Record<string, string> = {
   // Header and filters
   'by Dang3rZone': 'por Dang3rZone',
+  'Did Crate help you?': '¿Te ayudó Crate?',
+  'Star it on GitHub': 'Dale una estrella en GitHub',
   '+ Add to Payload Manager': '+ Añadir a Payload Manager',
   Lists: 'Listas',
   'Find payloads here, add a list once, and Payload Manager installs and updates them on your PS5.':
