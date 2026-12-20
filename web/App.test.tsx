@@ -321,3 +321,11 @@ it('links to the payload request form from the header, the footer and an empty s
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing like this' } })
   expect(screen.getAllByRole('link', { name: 'Suggest a payload' })).toHaveLength(2)
 })
+
+it('asks for a star on Crate itself under the logo', async () => {
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  const link = await screen.findByRole('link', { name: /Did Crate help you\?.*Star it on GitHub/ })
+  expect(link.getAttribute('href')).toBe('https://github.com/Dang3rZone/Crate')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Crateby Dang3rZone')
+})
