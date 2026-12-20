@@ -1,7 +1,6 @@
-Crate 1.1.0 by Dang3rZone
+Crate 1.2.0 by Dang3rZone
 
-Star the payloads you like, right in the store.
+Missing a payload? Ask for it right from the store.
 
-- Press the star on any payload to star it on Crate. Press it again to take the star back.
-- Sort by Most starred on Crate to see what people here like.
-- No sign-in and no cookies. Your browser remembers your stars, and Crate only keeps a count per payload.
+- Press Suggest a payload at the top of the store, or find the link when a search comes up empty or at the bottom of the page.
+- It opens a short form on GitHub. Dang3rZone reads every request.

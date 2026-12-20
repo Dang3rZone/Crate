@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (20 Dec 2026)
+
+- Suggest a payload from the store (#78)
+
 ## 1.1.0 (19 Dec 2026)
 
 - Crate stars (#76)
