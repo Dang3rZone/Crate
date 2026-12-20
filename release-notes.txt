@@ -1,6 +1,5 @@
-Crate 1.2.0 by Dang3rZone
+Crate 1.2.1 by Dang3rZone
 
-Missing a payload? Ask for it right from the store.
+Did Crate help you? Give it a star.
 
-- Press Suggest a payload at the top of the store, or find the link when a search comes up empty or at the bottom of the page.
-- It opens a short form on GitHub. Dang3rZone reads every request.
+- A line under the Crate logo opens the repo on GitHub, where one press of Star helps Crate reach more people.
