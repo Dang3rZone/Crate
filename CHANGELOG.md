@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 (21 Dec 2026)
+
+- The Spanish store and payload pages at es/, so Google can find them
+
 ## 1.3.1 (21 Dec 2026)
 
 - What Crate is and common questions under the store, readable by search engines

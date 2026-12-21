@@ -1,6 +1,7 @@
-Crate 1.3.1 by Dang3rZone
+Crate 1.4.0 by Dang3rZone
 
-New to Crate? The answers are now right under the store.
+Crate in Spanish now has its own address, so people searching in Spanish can find it.
 
-- What Crate is, which payloads get in, how to add it to Payload Manager and how often it updates, in English and Spanish.
-- Search engines can now read this too, so people looking for PS5 payloads find Crate more easily.
+- The Spanish store lives at dang3rzone.github.io/Crate/es/ and every payload has a Spanish page too.
+- A Spanish browser still opens Crate in Spanish. A link at the bottom switches between English and Español and remembers your choice.
+- Your list, your stars and your Payload Manager sources stay the same in both languages.
