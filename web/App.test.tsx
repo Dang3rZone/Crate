@@ -141,7 +141,7 @@ it('copies the link to the payload page, which shows it in previews', async () =
   expect(await screen.findByRole('button', { name: 'Link copied' })).toBeTruthy()
 })
 
-it('holds the page with placeholder cards while the payloads load, and the about text after', async () => {
+it('shows a loading crate while the payloads load, and the about text after', async () => {
   document.documentElement.classList.remove('ready')
   const waiting: (() => void)[] = []
   const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('haul', 'curated', 122)] }, 'icons.json': { icons: {} } }
@@ -149,7 +149,7 @@ it('holds the page with placeholder cards while the payloads load, and the about
   render(<App />)
   const loading = screen.getByRole('status')
   expect(loading.textContent).toBe('Loading payloads…')
-  expect(loading.querySelectorAll('.placeholder')).toHaveLength(6)
+  expect(loading.querySelector('.spinner')?.getAttribute('aria-hidden')).toBe('true')
   expect(document.documentElement.classList.contains('ready')).toBe(false)
   for (const go of waiting) go()
   expect(await screen.findByRole('link', { name: 'haul' })).toBeTruthy()

@@ -149,12 +149,11 @@ footer a { color: var(--copper-text); }
 .about h3 { margin: 24px 0 4px; font: 600 1.1rem/1.2 var(--font-head); letter-spacing: 0.04em; }
 .about p { margin: 0; }
 
-/* Until the catalog arrives: a screen's worth of empty cards, so nothing below jumps or shows first. */
-.loading { min-height: 100vh; margin: 16px 0 0; color: var(--muted); font-size: 0.85rem; }
-.loading > p { margin: 0; }
-.card.placeholder { height: 230px; animation: pulse 1.2s ease-in-out infinite alternate; }
-@keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+/* Until the catalog arrives: a small crate tumbling in the middle, with room enough that the footer doesn't jump. */
+.loading { display: grid; place-items: center; align-content: center; gap: 20px; min-height: 60vh; color: var(--muted); font-size: 0.85rem; }
+.spinner { width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: var(--radius); background: linear-gradient(var(--copper) 0 0) center / 100% 6px no-repeat, var(--paper); animation: tumble 1.1s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
+/* Half a turn, so the copper band lines up again and the loop has no jump. */
+@keyframes tumble { to { transform: rotate(180deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .card.placeholder { animation: none; }
+  .spinner { animation: none; }
 }
-#root > .loading { padding: 24px 16px 0; }

@@ -134,14 +134,9 @@ export function App() {
       )}
       {query.list === MINE && <MyList {...mine} />}
       {!catalog && !failed && (
-        // Card-shaped placeholders hold the page's height, so the footer stays put until the payloads arrive.
         <div className="loading" role="status">
-          <p>{t('Loading payloads…')}</p>
-          <div className="grid" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="card placeholder" />
-            ))}
-          </div>
+          <span className="spinner" aria-hidden="true" />
+          {t('Loading payloads…')}
         </div>
       )}
       {catalog && (query.list !== MINE || mine.ids.length > 0) && (
