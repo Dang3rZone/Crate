@@ -36,7 +36,7 @@ it('gives each version its own id and links to the payload page', () => {
   const at = (version: string, last_update: string) => entries([entry('haul', '2026-12-06', last_update, { version })])[0]
   expect(at('v2', '2026-12-20').id).toBe(at('v2', '2026-12-21').id)
   expect(at('v2', '2026-12-20').id).not.toBe(at('v3', '2026-12-20').id)
-  expect(at('v2', '2026-12-20').link).toBe(`${SITE}?p=haul`)
+  expect(at('v2', '2026-12-20').link).toBe(`${SITE}p/haul/`)
 })
 
 it('stays valid XML whatever a name or description holds', () => {

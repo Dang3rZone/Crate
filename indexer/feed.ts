@@ -1,4 +1,5 @@
 import { isRecent, latest } from './latest.ts'
+import { hasPage, pagePath } from './pages.ts'
 import type { Entry } from './types.ts'
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
@@ -16,7 +17,7 @@ export function feed(kept: Entry[], site: string, now = new Date()): string {
     <id>${xml(`${site}#${p.id}/${p.version}`)}</id>
     <title>${xml(`${isNew ? 'New: ' : ''}${p.name} ${p.version}`)}</title>
     <updated>${date}T00:00:00Z</updated>
-    <link href="${xml(`${site}?p=${encodeURIComponent(p.id)}`)}"/>
+    <link href="${xml(hasPage(p) ? `${site}${pagePath(p)}` : `${site}?p=${encodeURIComponent(p.id)}`)}"/>
     <summary>${xml(p.description)}</summary>
   </entry>
 `,
