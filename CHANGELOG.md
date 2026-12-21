@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (21 Dec 2026)
+
+- What Crate is and common questions under the store, readable by search engines
+
 ## 1.3.0 (21 Dec 2026)
 
 - A page for every payload, with a sitemap for search engines

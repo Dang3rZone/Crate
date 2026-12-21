@@ -1,7 +1,6 @@
-Crate 1.3.0 by Dang3rZone
+Crate 1.3.1 by Dang3rZone
 
-Every payload now has its own page you can find on Google and share.
+New to Crate? The answers are now right under the store.
 
-- Search for a payload by name and Crate's page for it can come up, with what it does, its version and how to install it on your PS5.
-- Share a payload page on Reddit or Discord and the link shows that payload's name and description.
-- Each page links to the store and to more payloads of the same kind.
+- What Crate is, which payloads get in, how to add it to Payload Manager and how often it updates, in English and Spanish.
+- Search engines can now read this too, so people looking for PS5 payloads find Crate more easily.
