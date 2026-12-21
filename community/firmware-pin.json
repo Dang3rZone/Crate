@@ -1,7 +1,0 @@
-{
-  "repo": "lvndry/ps5-firmware-pin",
-  "file": "*.elf",
-  "name": "Firmware Pin",
-  "category": "System & Jailbreak",
-  "description": "Stops forced system updates, so a jailbroken PS5 stays on its firmware."
-}
