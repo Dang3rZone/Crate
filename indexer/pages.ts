@@ -1,5 +1,6 @@
 import { latest } from './latest.ts'
 import { ES } from '../web/es.ts'
+import { hasPage, LANGS, type Lang, pagePath } from './paths.ts'
 import type { Entry, List } from './types.ts'
 
 /**
@@ -12,12 +13,7 @@ const html = (s = '') => s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(
 /** JSON inside a script tag: a "</script>" in a description must not end the tag. */
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 
-/** Ids become folder names, so only plain ones get a page. */
-export const hasPage = (p: Entry) => /^[a-z0-9][a-z0-9._-]*$/i.test(p.id) && !p.id.includes('..')
-export type Lang = 'en' | 'es'
-export const LANGS: Lang[] = ['en', 'es']
-/** English pages at p/<id>/, Spanish ones at es/p/<id>/, next to the Spanish store. */
-export const pagePath = (p: Entry, lang: Lang = 'en') => `${lang === 'es' ? 'es/' : ''}p/${p.id}/`
+export { hasPage, LANGS, pagePath, type Lang } from './paths.ts'
 const storePath = (lang: Lang) => (lang === 'es' ? 'es/' : '')
 
 const repoUrl = (source: string) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/i.exec(source)?.[0] ?? source

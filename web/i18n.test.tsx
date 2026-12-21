@@ -58,6 +58,12 @@ it('sends a Spanish browser to es/ once, keeping what was open, unless a languag
   expect((await at('/es/?p=haul', ['en'])).otherLanguage()).toBe(`${location.origin}/?p=haul`)
 })
 
+it('shares the Spanish payload page from the Spanish store', async () => {
+  await spanish()
+  const { shareUrl } = await import('./PayloadSheet.tsx')
+  expect(shareUrl({ id: 'haul' } as Parameters<typeof shareUrl>[0])).toBe(`${location.origin}/es/p/haul/`)
+})
+
 it('has the same about text in Spanish at es/', () => {
   const read = (file: string) =>
     [...new DOMParser().parseFromString(readFileSync(file, 'utf8'), 'text/html').querySelectorAll('[data-t]')].map((el) =>
