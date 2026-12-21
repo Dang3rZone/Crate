@@ -1,7 +1,7 @@
-Crate 1.4.0 by Dang3rZone
+Crate 1.5.0 by Dang3rZone
 
-Crate in Spanish now has its own address, so people searching in Spanish can find it.
+Share a payload with a link that shows what it is.
 
-- The Spanish store lives at dang3rzone.github.io/Crate/es/ and every payload has a Spanish page too.
-- A Spanish browser still opens Crate in Spanish. A link at the bottom switches between English and Español and remembers your choice.
-- Your list, your stars and your Payload Manager sources stay the same in both languages.
+- Open a payload and press Copy link. On Reddit, Discord or anywhere else, the link shows the payload's name and description.
+- The link opens the payload's own page, in English or Spanish, with how to install it on your PS5.
+- ps5-webkit-autoloader is now in Essentials: it's what you run to jailbreak the console each time you turn it on.

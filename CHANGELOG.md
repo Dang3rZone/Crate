@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 (21 Dec 2026)
+
+- Copy a link to a payload page
+- The WebKit autoloader in Essentials
+
 ## 1.4.0 (21 Dec 2026)
 
 - The Spanish store and payload pages at es/, so Google can find them
