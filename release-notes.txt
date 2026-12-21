@@ -1,5 +1,7 @@
-Crate 1.2.1 by Dang3rZone
+Crate 1.3.0 by Dang3rZone
 
-Did Crate help you? Give it a star.
+Every payload now has its own page you can find on Google and share.
 
-- A line under the Crate logo opens the repo on GitHub, where one press of Star helps Crate reach more people.
+- Search for a payload by name and Crate's page for it can come up, with what it does, its version and how to install it on your PS5.
+- Share a payload page on Reddit or Discord and the link shows that payload's name and description.
+- Each page links to the store and to more payloads of the same kind.

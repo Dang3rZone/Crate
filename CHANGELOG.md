@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (21 Dec 2026)
+
+- A page for every payload, with a sitemap for search engines
+
 ## 1.2.1 (20 Dec 2026)
 
 - Ask for a star on Crate under the logo
