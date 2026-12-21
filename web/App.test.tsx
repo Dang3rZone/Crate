@@ -130,6 +130,17 @@ it('opens a payload from its name, with a link to star it, and closes on Escape'
   expect(location.search).toBe('')
 })
 
+it('copies the link to the payload page, which shows it in previews', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  serve([entry('haul', 'curated', 122)])
+  render(<App />)
+  fireEvent.click(await screen.findByRole('link', { name: 'haul' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+  expect(writeText).toHaveBeenCalledWith(`${location.origin}/p/haul/`)
+  expect(await screen.findByRole('button', { name: 'Link copied' })).toBeTruthy()
+})
+
 it('opens the payload a shared link points to', async () => {
   history.replaceState(null, '', '/?p=haul')
   serve([entry('haul', 'curated', 122), entry('other', 'curated', 60)])

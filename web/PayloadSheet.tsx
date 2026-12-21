@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
+import { hasPage, pagePath } from '../indexer/paths.ts'
 import { Icon, tapeColor } from './Card.tsx'
 import { type Entry, LISTS, repoUrl } from './catalog.ts'
 import { PickButton, type PickProps } from './PickButton.tsx'
@@ -6,7 +7,7 @@ import { ReleaseNotes } from './ReleaseNotes.tsx'
 import { Sheet } from './Sheet.tsx'
 import { StarToggle } from './StarToggle.tsx'
 import type { StarProps } from './useStars.ts'
-import { t } from './i18n.ts'
+import { HOME, LANG, t } from './i18n.ts'
 
 const LIST_NOTES: Record<string, string> = {
   curated: 'In Crate because its GitHub repo has 50 stars or more.',
@@ -20,7 +21,15 @@ interface PayloadSheetProps extends PickProps {
   star: StarProps
 }
 
+/** A payload's own page, in the store's language. Shared links show its name and description in previews. */
+export const shareUrl = (p: Entry) => new URL(pagePath(p, LANG), HOME).href
+
 export function PayloadSheet({ payload, icon, onClose, picked, onPick, star }: PayloadSheetProps) {
+  const [copied, setCopied] = useState(false)
+  const share = shareUrl(payload)
+  // Where the clipboard isn't allowed, the page opens, and its address can be copied from there.
+  const copyLink = () =>
+    navigator.clipboard ? navigator.clipboard.writeText(share).then(() => setCopied(true), () => open(share, '_blank', 'noopener')) : open(share, '_blank', 'noopener')
   const rows: [string, string | undefined][] = [
     [t('Version'), payload.version],
     [t('Author'), payload.author],
@@ -66,6 +75,11 @@ export function PayloadSheet({ payload, icon, onClose, picked, onPick, star }: P
         <a className="button" href={repoUrl(payload.source)} target="_blank" rel="noopener noreferrer">
           {t('★ Star on GitHub')}
         </a>
+        {hasPage(payload) && (
+          <button className="button" onClick={copyLink}>
+            {copied ? t('Link copied') : t('Copy link')}
+          </button>
+        )}
       </div>
       <ReleaseNotes url={payload.url} version={payload.version} />
     </Sheet>

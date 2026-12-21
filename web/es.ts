@@ -87,6 +87,8 @@ export const ES: Record<string, string> = {
   Saved: 'Guardado',
   Copy: 'Copiar',
   Copied: 'Copiado',
+  'Copy link': 'Copiar enlace',
+  'Link copied': 'Enlace copiado',
 
   // Add to Payload Manager
   'Add Crate to Payload Manager': 'Añadir Crate a Payload Manager',
