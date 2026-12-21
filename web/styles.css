@@ -148,3 +148,13 @@ footer a { color: var(--copper-text); }
 .about h2 { margin: 0 0 8px; padding-top: 24px; border-top: 2px solid var(--ink); max-width: none; font: 600 1.6rem/1.15 var(--font-head); text-transform: uppercase; letter-spacing: 0.04em; }
 .about h3 { margin: 24px 0 4px; font: 600 1.1rem/1.2 var(--font-head); letter-spacing: 0.04em; }
 .about p { margin: 0; }
+
+/* Until the catalog arrives: a screen's worth of empty cards, so nothing below jumps or shows first. */
+.loading { min-height: 100vh; margin: 16px 0 0; color: var(--muted); font-size: 0.85rem; }
+.loading > p { margin: 0; }
+.card.placeholder { height: 230px; animation: pulse 1.2s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) {
+  .card.placeholder { animation: none; }
+}
+#root > .loading { padding: 24px 16px 0; }

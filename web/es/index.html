@@ -20,7 +20,8 @@
     <link rel="alternate" type="application/atom+xml" title="New and updated payloads" href="../feed.xml" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the store starts, so the about text below never flashes at the top. -->
+    <div id="root"><p class="loading" role="status" data-t>Cargando payloads…</p></div>
     <!-- Plain HTML, so search engines and AI tools read it without running the store. The same text as ../index.html in Spanish: data-t marks what the i18n test compares. -->
     <section class="about" aria-labelledby="about">
       <h2 id="about" data-t>Payloads de PS5 de confianza, siempre al día</h2>

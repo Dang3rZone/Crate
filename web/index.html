@@ -29,7 +29,8 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the store starts, so the about text below never flashes at the top. -->
+    <div id="root"><p class="loading" role="status" data-t>Loading payloads…</p></div>
     <!-- Plain HTML, so search engines and AI tools read it without running the store. es/index.html has the same text in Spanish: data-t marks what the i18n test compares. -->
     <section class="about" aria-labelledby="about">
       <h2 id="about" data-t>PS5 payloads you can trust, always up to date</h2>
