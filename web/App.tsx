@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useState } from 'react'
+import { type KeyboardEvent, useEffect, useLayoutEffect, useState } from 'react'
 import { AddGuide } from './AddGuide.tsx'
 import { Card } from './Card.tsx'
 import { MyList } from './MyList.tsx'
@@ -28,7 +28,8 @@ export function App() {
     loadCatalog().then(setCatalog, () => setFailed(true))
   }, [])
   // index.html keeps the about text hidden until the store has something to show above it.
-  useEffect(() => {
+  // A layout effect, so it shows in the same frame as the payloads, never before or after.
+  useLayoutEffect(() => {
     if (catalog || failed) document.documentElement.classList.add('ready')
   }, [catalog, failed])
   useEffect(() => {
