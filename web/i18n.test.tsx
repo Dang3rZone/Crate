@@ -21,7 +21,11 @@ it('has Spanish for every text the store shows', () => {
     .filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.'))
     .flatMap((f) => [...readFileSync(dir + f, 'utf8').matchAll(/\bt\(\s*(['"])((?:(?!\1).)*)\1/g)].map((m) => m[2]))
   const data = [...TABS.map((l) => l.label), ...LISTS.map((l) => l.about), ...Object.values(SORTS).map((s) => s.label), 'New', 'Updated']
-  const missing = [...used, ...data].filter((text) => !(text in ES))
+  // The about text in index.html is marked data-t and translated in main.tsx.
+  const html = new DOMParser().parseFromString(readFileSync(dir + 'index.html', 'utf8'), 'text/html')
+  const about = [...html.querySelectorAll('[data-t]')].map((el) => el.textContent!.replace(/\s+/g, ' ').trim())
+  expect(about.length).toBeGreaterThan(5)
+  const missing = [...used, ...data, ...about].filter((text) => !(text in ES))
   expect(missing).toEqual([])
   expect(used.length).toBeGreaterThan(50)
 })

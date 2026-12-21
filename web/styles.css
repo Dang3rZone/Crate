@@ -141,3 +141,10 @@ footer a { color: var(--copper-text); }
 .copy input { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--kraft); font-size: 0.8rem; }
 .sheet ol { padding-left: 20px; }
 .sheet ol li { margin: 4px 0; }
+
+/* The about text and questions under the store, from index.html. */
+.about { max-width: 1680px; margin: 0 auto; padding: 0 16px 48px; }
+.about > * { max-width: 72ch; }
+.about h2 { margin: 0 0 8px; padding-top: 24px; border-top: 2px solid var(--ink); max-width: none; font: 600 1.6rem/1.15 var(--font-head); text-transform: uppercase; letter-spacing: 0.04em; }
+.about h3 { margin: 24px 0 4px; font: 600 1.1rem/1.2 var(--font-head); letter-spacing: 0.04em; }
+.about p { margin: 0; }
