@@ -3,6 +3,7 @@ import type { Entry } from './types.ts'
 // Picked by Dang3rZone, not by Crate's rules: a starter set for someone who just jailbroke.
 // At most 8, each with the reason it's here. Haul is Dang3rZone's own project.
 export const ESSENTIALS = [
+  { id: 'ps5-webkit-autoloader', why: 'What you run to jailbreak the console each time you turn it on.' },
   { id: 'kstuff-ng', why: 'The kernel patches homebrew needs, and the current one with package installs.' },
   { id: 'shadowmount', why: 'Mounts your game dumps on its own in the background.' },
   { id: 'kraken-mount', why: 'A light game mounter with a library, if you prefer it to ShadowMountPlus.' },
