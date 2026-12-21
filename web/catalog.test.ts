@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
 import { DEFAULT_QUERY, type Entry, readQuery, releaseOf, repoUrl, select, writeQuery } from './catalog.ts'
 

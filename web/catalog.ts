@@ -1,5 +1,6 @@
 import { isRecent, latest } from '../indexer/latest.ts'
 import type { Entry } from '../indexer/types.ts'
+import { HOME } from './i18n.ts'
 
 export type { Entry }
 export interface Catalog {
@@ -21,7 +22,7 @@ export const MINE = 'mine'
 export const TABS = [...LISTS, { id: NEWS, label: "What's new" }, { id: MINE, label: 'My list' }] as const
 
 async function json<T>(file: string): Promise<T> {
-  const res = await fetch(file)
+  const res = await fetch(new URL(file, HOME).href)
   if (!res.ok) throw new Error(`${file}: ${res.status}`)
   return res.json()
 }

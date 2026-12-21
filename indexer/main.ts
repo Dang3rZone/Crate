@@ -5,7 +5,7 @@ import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
-import { ASSET_FILES, ASSETS, hasPage, page, pagePath, sitemap } from './pages.ts'
+import { ASSET_FILES, ASSETS, hasPage, LANGS, page, pagePath, sitemap } from './pages.ts'
 import { markSeen } from './seen.ts'
 import { source } from './source.ts'
 import type { Catalog, List, Payload, Source } from './types.ts'
@@ -81,8 +81,10 @@ await writeFile('dist/sitemap.xml', sitemap(kept, SITE))
 await mkdir(`dist/${ASSETS}`, { recursive: true })
 for (const [from, to] of ASSET_FILES) await copyFile(from, `dist/${ASSETS}${to}`)
 for (const p of kept.filter(hasPage)) {
-  await mkdir(`dist/${pagePath(p)}`, { recursive: true })
-  await writeFile(`dist/${pagePath(p)}index.html`, page(p, kept, LISTS, SITE))
+  for (const lang of LANGS) {
+    await mkdir(`dist/${pagePath(p, lang)}`, { recursive: true })
+    await writeFile(`dist/${pagePath(p, lang)}index.html`, page(p, kept, LISTS, SITE, lang))
+  }
 }
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))

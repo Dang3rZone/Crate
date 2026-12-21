@@ -1,7 +1,7 @@
 import { LISTS } from './catalog.ts'
 import { Sheet } from './Sheet.tsx'
 import { SourceUrl } from './SourceUrl.tsx'
-import { t } from './i18n.ts'
+import { HOME, t } from './i18n.ts'
 
 export function AddGuide({ myUrl, onClose }: { myUrl?: string; onClose: () => void }) {
   return (
@@ -13,7 +13,7 @@ export function AddGuide({ myUrl, onClose }: { myUrl?: string; onClose: () => vo
       </ol>
       {myUrl && <SourceUrl label={t('My list')} about={t('Only the payloads you picked')} url={myUrl} />}
       {LISTS.map((l) => (
-        <SourceUrl key={l.id} label={t(l.label)} about={t(l.about)} url={new URL(l.file, location.href).href} />
+        <SourceUrl key={l.id} label={t(l.label)} about={t(l.about)} url={new URL(l.file, HOME).href} />
       ))}
       <ol start={2}>
         <li>{t('On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.')}</li>

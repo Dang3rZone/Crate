@@ -18,9 +18,12 @@ const entry = (id: string, list: string, stars: number, icon_key?: string, categ
   crate: { list, stars, last_commit: '2026-12-01' },
 })
 
+/** The store fetches its files from its root, so a test serves them by name. */
+const local = (url: string) => url.replace(`${location.origin}/`, '')
+
 function serve(payloads: Entry[], ok = true, others: Record<string, unknown> = {}) {
   const files: Record<string, unknown> = { 'catalog.json': { payloads }, 'icons.json': { icons: { k: 'data:image/png;base64,AA' } }, ...others }
-  vi.stubGlobal('fetch', vi.fn(async (file: string) => new Response(JSON.stringify(files[file]), { status: ok ? 200 : 500 })))
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(files[local(url)]), { status: ok ? 200 : 500 })))
 }
 
 afterEach(() => {
@@ -290,7 +293,7 @@ it('stars a payload on Crate, remembers it in this browser and sorts by Crate st
   const counts: Record<string, number> = { big: 1 }
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('big', 'curated', 900), entry('small', 'curated', 60)] }, 'icons.json': { icons: {} } }
-    if (url in files) return Response.json(files[url])
+    if (local(url) in files) return Response.json(files[local(url)])
     if (url.endsWith('/stars')) return Response.json(counts)
     sent.push(`${init?.method} ${url.split('/').pop()}`)
     counts.small = (counts.small ?? 0) + (init?.method === 'PUT' ? 1 : -1)

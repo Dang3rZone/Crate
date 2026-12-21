@@ -1,4 +1,5 @@
 import { latest } from './latest.ts'
+import { ES } from '../web/es.ts'
 import type { Entry, List } from './types.ts'
 
 /**
@@ -13,7 +14,11 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 
 /** Ids become folder names, so only plain ones get a page. */
 export const hasPage = (p: Entry) => /^[a-z0-9][a-z0-9._-]*$/i.test(p.id) && !p.id.includes('..')
-export const pagePath = (p: Entry) => `p/${p.id}/`
+export type Lang = 'en' | 'es'
+export const LANGS: Lang[] = ['en', 'es']
+/** English pages at p/<id>/, Spanish ones at es/p/<id>/, next to the Spanish store. */
+export const pagePath = (p: Entry, lang: Lang = 'en') => `${lang === 'es' ? 'es/' : ''}p/${p.id}/`
+const storePath = (lang: Lang) => (lang === 'es' ? 'es/' : '')
 
 const repoUrl = (source: string) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/i.exec(source)?.[0] ?? source
 /** The last date anything happened to a payload, for the sitemap. */
@@ -25,7 +30,7 @@ function clip(s: string, max: number): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max / 2))}…`
 }
 
-/** Logo and fonts the pages share, copied next to them so a page works opened from disk too. */
+/** Logo and fonts the pages share, copied next to them so a page works opened from disk too. The CSS reaches them from p/<id>/. */
 export const ASSETS = 'p/_static/'
 export const ASSET_FILES: [from: string, to: string][] = [
   ['web/crate.png', 'crate.png'],
@@ -33,10 +38,10 @@ export const ASSET_FILES: [from: string, to: string][] = [
   ['node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', 'plex-mono-400.woff2'],
   ['node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2', 'plex-mono-600.woff2'],
 ]
-/** From a page at p/<id>/ to the shared assets. */
-const A = '../_static/'
+/** From a page to the shared assets. */
+const assets = (lang: Lang) => (lang === 'es' ? '../../../p/_static/' : '../_static/')
 
-const STYLE = `
+const style = (A: string) => `
 @font-face { font-family: 'Oswald'; font-weight: 600; font-display: swap; src: url(${A}oswald-600.woff2) format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url(${A}plex-mono-400.woff2) format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 600; font-display: swap; src: url(${A}plex-mono-600.woff2) format('woff2'); }
@@ -46,10 +51,11 @@ body { margin: 0; background: var(--kraft); color: var(--ink); font: 1rem/1.6 'I
 main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
 a { color: var(--copper-text); }
 :focus-visible { outline: 3px solid var(--copper); outline-offset: 2px; }
-header { padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 header a { display: inline-flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
 header img { width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 2px; }
 header strong { display: block; font: 600 2rem/1 var(--head); letter-spacing: 0.04em; text-transform: uppercase; }
+header a.lang { color: var(--copper-text); text-decoration: underline; }
 header small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
 article { margin-top: 24px; padding: 24px; background: var(--paper); border: 2px solid var(--ink); }
 h1 { margin: 0 0 8px; font: 600 clamp(2rem, 5vw, 3rem)/1.1 var(--head); overflow-wrap: anywhere; }
@@ -73,29 +79,64 @@ footer { margin-top: 24px; color: var(--muted); font-size: 0.85rem; }
 }
 `
 
+const step = (text: string, lang: Lang) => (lang === 'es' ? ES[text] : text)
+
+/** The page's own words in each language. Payload descriptions stay as their authors wrote them. */
+const WORDS = {
+  en: {
+    tagline: 'The PS5 payload store',
+    title: (p: Entry) => `${p.name} PS5 payload ${p.version} | Crate`,
+    ogTitle: (p: Entry) => `${p.name} ${p.version}, a PS5 payload on Crate`,
+    about: (p: Entry) => `${p.category} payload for jailbroken PS5, version ${p.version}. Install it with Payload Manager.`,
+    kicker: 'PS5 payload',
+    rows: ['Version', 'Updated', 'Category', 'Author', 'GitHub stars', 'File'],
+    open: 'Open in Crate',
+    source: 'Source on GitHub',
+    install: (name: string) => `How to install ${name} on your PS5`,
+    copy: 'Copy this Crate source:',
+    last: (name: string) => `Back on the PS5, find ${name} in Get Payloads and install it. Payload Manager keeps it updated.`,
+    own: ['Want only the payloads you pick? Make your own list in ', 'the Crate store', '.'],
+    more: (category: string) => `More ${category} payloads`,
+    footer: (date: string, name: string) =>
+      `Updated ${date}. Crate lists payloads the community trusts and never hosts files: Payload Manager downloads ${name} from its author's own release.`,
+    other: { lang: 'es', name: 'Español' },
+  },
+  es: {
+    tagline: 'La tienda de payloads para PS5',
+    title: (p: Entry) => `${p.name}: payload para PS5 ${p.version} | Crate`,
+    ogTitle: (p: Entry) => `${p.name} ${p.version}, un payload para PS5 en Crate`,
+    about: (p: Entry) => `Payload de ${p.category} para PS5 con jailbreak, versión ${p.version}. Instálalo con Payload Manager.`,
+    kicker: 'Payload para PS5',
+    rows: ['Versión', 'Actualizado', 'Categoría', 'Autor', 'Estrellas en GitHub', 'Archivo'],
+    open: 'Abrir en Crate',
+    source: 'Código en GitHub',
+    install: (name: string) => `Cómo instalar ${name} en tu PS5`,
+    copy: 'Copia esta fuente de Crate:',
+    last: (name: string) => `De vuelta en la PS5, busca ${name} en Get Payloads e instálalo. Payload Manager lo mantiene al día.`,
+    own: ['¿Quieres solo los payloads que elijas? Haz tu propia lista en ', 'la tienda Crate', '.'],
+    more: (category: string) => `Más payloads de ${category}`,
+    footer: (date: string, name: string) =>
+      `Actualizado el ${date}. Crate lista payloads en los que confía la comunidad y nunca aloja archivos: Payload Manager descarga ${name} de la release de su autor.`,
+    other: { lang: 'en', name: 'English' },
+  },
+} as const
+
 /** The page for one payload, with up to six others from its category to explore next. */
-export function page(p: Entry, all: Entry[], lists: List[], site: string): string {
-  const url = `${site}${pagePath(p)}`
+export function page(p: Entry, all: Entry[], lists: List[], site: string, lang: Lang = 'en'): string {
+  const w = WORDS[lang]
+  const A = assets(lang)
+  const url = `${site}${pagePath(p, lang)}`
+  const store = `${site}${storePath(lang)}`
   const list = lists.find((l) => l.id === p.crate.list)
   const sourceUrl = `${site}${list?.file ?? 'payloads.json'}`
   const updated = latest(p).date
-  const title = `${p.name} PS5 payload ${p.version} | Crate`
-  const description = clip(
-    `${p.description.replace(/\s+/g, ' ').trim().replace(/[.\s]*$/, '.')} ${p.category} payload for jailbroken PS5, version ${p.version}. Install it with Payload Manager.`,
-    160,
-  )
+  const description = clip(`${p.description.replace(/\s+/g, ' ').trim().replace(/[.\s]*$/, '.')} ${w.about(p)}`, 160)
   const related = all
     .filter((o) => o !== p && o.category === p.category && hasPage(o))
     .sort((a, b) => b.crate.stars - a.crate.stars)
     .slice(0, 6)
-  const rows: [string, string | undefined][] = [
-    ['Version', p.version],
-    ['Updated', p.last_update],
-    ['Category', p.category],
-    ['Author', p.author],
-    ['GitHub stars', String(p.crate.stars)],
-    ['File', p.filename],
-  ]
+  const values = [p.version, p.last_update, p.category, p.author, String(p.crate.stars), p.filename]
+  const rows = w.rows.map((label, i) => [label, values[i]] as const).filter(([, v]) => v)
   const data = [
     {
       '@context': 'https://schema.org',
@@ -106,6 +147,7 @@ export function page(p: Entry, all: Entry[], lists: List[], site: string): strin
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'PlayStation 5',
       dateModified: p.last_update,
+      inLanguage: lang,
       ...(p.author && { author: { '@type': 'Person', name: p.author } }),
       url,
       sameAs: repoUrl(p.source),
@@ -114,23 +156,26 @@ export function page(p: Entry, all: Entry[], lists: List[], site: string): strin
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Crate', item: site },
+        { '@type': 'ListItem', position: 1, name: 'Crate', item: store },
         { '@type': 'ListItem', position: 2, name: p.name, item: url },
       ],
     },
   ]
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${html(title)}</title>
+<title>${html(w.title(p))}</title>
 <meta name="description" content="${html(description)}">
 <link rel="canonical" href="${html(url)}">
+${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${html(site + pagePath(p, l))}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${html(site + pagePath(p))}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crate">
-<meta property="og:title" content="${html(`${p.name} ${p.version}, a PS5 payload on Crate`)}">
+<meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}">
+<meta property="og:title" content="${html(w.ogTitle(p))}">
 <meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${html(url)}">
 <meta property="og:image" content="${site}crate-logo.png">
@@ -138,44 +183,42 @@ export function page(p: Entry, all: Entry[], lists: List[], site: string): strin
 <link rel="icon" type="image/png" href="${A}crate.png">
 <link rel="alternate" type="application/atom+xml" title="New and updated payloads" href="${site}feed.xml">
 <script type="application/ld+json">${jsonLd(data)}</script>
-<style>${STYLE}</style>
+<style>${style(A)}</style>
 </head>
 <body>
 <main>
-<header><a href="${site}"><img src="${A}crate.png" alt="" width="56" height="56"><span><strong>Crate</strong><small>The PS5 payload store</small></span></a></header>
+<header><a href="${store}"><img src="${A}crate.png" alt="" width="56" height="56"><span><strong>Crate</strong><small>${w.tagline}</small></span></a>
+<a class="lang" href="${html(site + pagePath(p, w.other.lang))}" hreflang="${w.other.lang}" lang="${w.other.lang}">${w.other.name}</a></header>
 <article>
 <div class="intro">
-<p class="kicker">${html(p.category)} · PS5 payload</p>
+<p class="kicker">${html(p.category)} · ${w.kicker}</p>
 <h1>${html(p.name)}</h1>
 <p class="lead">${html(p.description)}</p>
 </div>
 <aside>
 <dl>
-${rows
-  .filter(([, v]) => v)
-  .map(([k, v]) => `<dt>${k}</dt><dd>${html(v)}</dd>`)
-  .join('\n')}
+${rows.map(([k, v]) => `<dt>${k}</dt><dd>${html(v)}</dd>`).join('\n')}
 </dl>
 <div class="actions">
-<a class="button" href="${site}?p=${encodeURIComponent(p.id)}">Open in Crate</a>
-<a class="button plain" href="${html(repoUrl(p.source))}" rel="noopener">Source on GitHub</a>
+<a class="button" href="${store}?p=${encodeURIComponent(p.id)}">${w.open}</a>
+<a class="button plain" href="${html(repoUrl(p.source))}" rel="noopener">${w.source}</a>
 </div>
 </aside>
 <div class="install">
-<h2>How to install ${html(p.name)} on your PS5</h2>
+<h2>${html(w.install(p.name))}</h2>
 <ol>
-<li>Copy this Crate source: <code>${html(sourceUrl)}</code></li>
-<li>On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.</li>
-<li>Scan the code with your phone, or type the address in your PC's browser. Payload Manager opens there.</li>
-<li>On that page, go to Settings, Manage Sources, press Add Source, paste the URL and press Add.</li>
-<li>Back on the PS5, find ${html(p.name)} in Get Payloads and install it. Payload Manager keeps it updated.</li>
+<li>${w.copy} <code>${html(sourceUrl)}</code></li>
+<li>${html(step('On the PS5, open Payload Manager and go to Settings, Manage Sources. It shows a QR code and an address.', lang))}</li>
+<li>${html(step("Scan the code with your phone, or type the address in your PC's browser. Payload Manager opens there.", lang))}</li>
+<li>${html(step('On that page, go to Settings, Manage Sources, press Add Source, paste the URL and press Add.', lang))}</li>
+<li>${html(w.last(p.name))}</li>
 </ol>
-<p>Want only the payloads you pick? Make your own list in <a href="${site}">the Crate store</a>.</p>
+<p>${w.own[0]}<a href="${store}">${w.own[1]}</a>${w.own[2]}</p>
 </div>
 ${
   related.length
     ? `<div class="more">
-<h2>More ${html(p.category)} payloads</h2>
+<h2>${html(w.more(p.category))}</h2>
 <ul>
 ${related.map((o) => `<li><a href="../${html(o.id)}/">${html(o.name)}</a>: ${html(clip(o.description, 90))}</li>`).join('\n')}
 </ul>
@@ -183,21 +226,21 @@ ${related.map((o) => `<li><a href="../${html(o.id)}/">${html(o.name)}</a>: ${htm
     : ''
 }
 </article>
-<footer>Updated ${html(updated)}. Crate lists payloads the community trusts and never hosts files: Payload Manager downloads ${html(p.name)} from its author's own release.</footer>
+<footer>${html(w.footer(updated, p.name))}</footer>
 </main>
 </body>
 </html>
 `
 }
 
-/** Every page in one sitemap, so search engines find payloads the store only shows through JavaScript. */
+/** Every page in one sitemap, in both languages, so search engines find payloads the store only shows through JavaScript. */
 export function sitemap(kept: Entry[], site: string): string {
   const withPage = kept.filter(hasPage)
   const newest = withPage.map(lastmod).sort().at(-1)
-  const urls = [
-    { loc: site, lastmod: newest },
-    ...withPage.map((p) => ({ loc: `${site}${pagePath(p)}`, lastmod: lastmod(p) })),
-  ]
+  const urls = LANGS.flatMap((lang) => [
+    { loc: `${site}${storePath(lang)}`, lastmod: newest },
+    ...withPage.map((p) => ({ loc: `${site}${pagePath(p, lang)}`, lastmod: lastmod(p) })),
+  ])
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${html(u.loc)}</loc>${u.lastmod ? `<lastmod>${html(u.lastmod)}</lastmod>` : ''}</url>`).join('\n')}
