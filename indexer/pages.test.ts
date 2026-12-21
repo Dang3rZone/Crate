@@ -91,7 +91,7 @@ it('makes a Spanish page at es/p/<id>/ that points to the English one and back',
   expect(es.querySelector('a.lang')?.getAttribute('href')).toBe(`${SITE}p/ftpsrv/`)
   expect(en.querySelector('a.lang')?.getAttribute('href')).toBe(`${SITE}es/p/ftpsrv/`)
   expect(es.querySelector('h2')?.textContent).toBe('Cómo instalar FTP Server en tu PS5')
-  expect(es.querySelector('img')?.getAttribute('src')).toBe('../../../p/_static/crate.png')
+  expect(es.querySelector('img')?.getAttribute('src')).toBe('../../../p/_static/crate.webp')
   // The source to add is the same file in both languages.
   expect(es.querySelector('code')?.textContent).toBe(`${SITE}payloads.json`)
 })

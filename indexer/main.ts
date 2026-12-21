@@ -3,6 +3,7 @@ import { build, keyIcons, repoKey, report } from './build.ts'
 import { readCommunity } from './community.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
+import { iconFile } from './icons.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
 import { ASSET_FILES, ASSETS, hasPage, LANGS, page, pagePath, sitemap } from './pages.ts'
@@ -69,8 +70,18 @@ const { payloads, missing } = markEssentials(current.payloads, ESSENTIALS)
 const { payloads: kept, seen } = markSeen(payloads, known)
 const dropped = [...community.dropped, ...built.dropped, ...current.dropped]
 
-await mkdir('dist', { recursive: true })
-await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept }))
+// Icons the kept payloads use: all of them in icons.json for Payload Manager, and one file each for the store.
+const used = new Set(kept.map((p) => p.icon_key))
+const keptIcons = [...icons].filter(([k]) => used.has(k))
+const iconPaths: Record<string, string> = {}
+await mkdir('dist/icons', { recursive: true })
+for (const [key, data] of keptIcons) {
+  const file = iconFile(key, data)
+  if (!file) continue
+  await writeFile(`dist/icons/${file.name}`, file.bytes)
+  iconPaths[key] = `icons/${file.name}`
+}
+await writeFile('dist/catalog.json', JSON.stringify({ name: 'Crate', payloads: kept, icons: iconPaths }))
 const byList = Map.groupBy(kept, (p) => p.crate.list)
 for (const list of LISTS) await writeFile(`dist/${list.file}`, JSON.stringify(source(list.name, byList.get(list.id) ?? [])))
 await writeFile('dist/essentials.json', JSON.stringify(source('Crate: essentials', kept.filter((p) => p.crate.essential))))
@@ -86,8 +97,7 @@ for (const p of kept.filter(hasPage)) {
     await writeFile(`dist/${pagePath(p, lang)}index.html`, page(p, kept, LISTS, SITE, lang))
   }
 }
-const used = new Set(kept.map((p) => p.icon_key))
-await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
+await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries(keptIcons) }))
 
 const counts = LISTS.map((l) => `${l.id} ${byList.get(l.id)?.length ?? 0}`).join(', ')
 console.log(`Kept ${kept.length} of ${all.length} (${counts}), dropped ${dropped.length}:`)

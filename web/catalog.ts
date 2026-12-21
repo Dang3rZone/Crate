@@ -5,6 +5,7 @@ import { HOME } from './i18n.ts'
 export type { Entry }
 export interface Catalog {
   payloads: Entry[]
+  /** Icon key to the icon's own file. */
   icons: Record<string, string>
 }
 
@@ -27,12 +28,10 @@ async function json<T>(file: string): Promise<T> {
   return res.json()
 }
 
+/** One file before the payloads show. Each icon is its own image, loaded as its card comes into view. */
 export async function loadCatalog(): Promise<Catalog> {
-  const [catalog, icons] = await Promise.all([
-    json<{ payloads: Entry[] }>('catalog.json'),
-    json<{ icons: Record<string, string> }>('icons.json'),
-  ])
-  return { payloads: catalog.payloads, icons: icons.icons }
+  const { payloads, icons = {} } = await json<{ payloads: Entry[]; icons?: Record<string, string> }>('catalog.json')
+  return { payloads, icons: Object.fromEntries(Object.entries(icons).map(([key, path]) => [key, new URL(path, HOME).href])) }
 }
 
 export const initials = (name: string) =>
