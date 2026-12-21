@@ -141,7 +141,8 @@ it('copies the link to the payload page, which shows it in previews', async () =
   expect(await screen.findByRole('button', { name: 'Link copied' })).toBeTruthy()
 })
 
-it('holds the page with placeholder cards while the payloads load', async () => {
+it('holds the page with placeholder cards while the payloads load, and the about text after', async () => {
+  document.documentElement.classList.remove('ready')
   const waiting: (() => void)[] = []
   const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('haul', 'curated', 122)] }, 'icons.json': { icons: {} } }
   vi.stubGlobal('fetch', vi.fn((url: string) => new Promise<Response>((resolve) => waiting.push(() => resolve(Response.json(files[local(url)] ?? {}))))))
@@ -149,9 +150,12 @@ it('holds the page with placeholder cards while the payloads load', async () => 
   const loading = screen.getByRole('status')
   expect(loading.textContent).toBe('Loading payloads…')
   expect(loading.querySelectorAll('.placeholder')).toHaveLength(6)
+  expect(document.documentElement.classList.contains('ready')).toBe(false)
   for (const go of waiting) go()
   expect(await screen.findByRole('link', { name: 'haul' })).toBeTruthy()
   expect(screen.queryByRole('status')).toBeNull()
+  // index.html shows the about text only then.
+  expect(document.documentElement.classList.contains('ready')).toBe(true)
 })
 
 it('opens the payload a shared link points to', async () => {

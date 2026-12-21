@@ -27,6 +27,10 @@ export function App() {
   useEffect(() => {
     loadCatalog().then(setCatalog, () => setFailed(true))
   }, [])
+  // index.html keeps the about text hidden until the store has something to show above it.
+  useEffect(() => {
+    if (catalog || failed) document.documentElement.classList.add('ready')
+  }, [catalog, failed])
   useEffect(() => {
     history.replaceState(null, '', location.pathname + writeQuery(query))
   }, [query])
