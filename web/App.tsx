@@ -9,7 +9,7 @@ import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query,
 import logo from './crate.png'
 import { useMyList } from './useMyList.ts'
 import { useStars } from './useStars.ts'
-import { IN_ES, otherLanguage, pickLanguage, t } from './i18n.ts'
+import { HOME, IN_ES, otherLanguage, pickLanguage, t } from './i18n.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 /** The GitHub form for a payload request. A GitHub account is expected, the same one that stars a dev's repo. */
@@ -27,6 +27,10 @@ export function App() {
   useEffect(() => {
     loadCatalog().then(setCatalog, () => setFailed(true))
   }, [])
+  // index.html keeps the about text hidden until the store has something to show above it.
+  useEffect(() => {
+    if (catalog || failed) document.documentElement.classList.add('ready')
+  }, [catalog, failed])
   useEffect(() => {
     history.replaceState(null, '', location.pathname + writeQuery(query))
   }, [query])
@@ -129,7 +133,12 @@ export function App() {
         </p>
       )}
       {query.list === MINE && <MyList {...mine} />}
-      {!catalog && !failed && <p>{t('Loading payloads…')}</p>}
+      {!catalog && !failed && (
+        <div className="loading" role="status">
+          <span className="spinner" aria-hidden="true" />
+          {t('Loading payloads…')}
+        </div>
+      )}
       {catalog && (query.list !== MINE || mine.ids.length > 0) && (
         <p className="count" aria-live="polite">
           {shown.length ? t('{n} payloads', { n: shown.length }) : t('Nothing matches.')}{' '}
@@ -147,7 +156,7 @@ export function App() {
             </>
           )}
           {query.list === NEWS && (
-            <a className="link" href="feed.xml">
+            <a className="link" href={new URL('feed.xml', HOME).href}>
               {t('Follow in a feed reader')}
             </a>
           )}

@@ -141,6 +141,23 @@ it('copies the link to the payload page, which shows it in previews', async () =
   expect(await screen.findByRole('button', { name: 'Link copied' })).toBeTruthy()
 })
 
+it('shows a loading crate while the payloads load, and the about text after', async () => {
+  document.documentElement.classList.remove('ready')
+  const waiting: (() => void)[] = []
+  const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('haul', 'curated', 122)] }, 'icons.json': { icons: {} } }
+  vi.stubGlobal('fetch', vi.fn((url: string) => new Promise<Response>((resolve) => waiting.push(() => resolve(Response.json(files[local(url)] ?? {}))))))
+  render(<App />)
+  const loading = screen.getByRole('status')
+  expect(loading.textContent).toBe('Loading payloads…')
+  expect(loading.querySelector('.spinner')?.getAttribute('aria-hidden')).toBe('true')
+  expect(document.documentElement.classList.contains('ready')).toBe(false)
+  for (const go of waiting) go()
+  expect(await screen.findByRole('link', { name: 'haul' })).toBeTruthy()
+  expect(screen.queryByRole('status')).toBeNull()
+  // index.html shows the about text only then.
+  expect(document.documentElement.classList.contains('ready')).toBe(true)
+})
+
 it('opens the payload a shared link points to', async () => {
   history.replaceState(null, '', '/?p=haul')
   serve([entry('haul', 'curated', 122), entry('other', 'curated', 60)])
@@ -198,7 +215,7 @@ it('opens What\'s new from a shared link, says what happened to each payload and
   expect(names()).toEqual(['fresh', 'updated'])
   expect(screen.getByRole('tab', { name: "What's new" }).getAttribute('aria-selected')).toBe('true')
   expect(location.search).toBe('?list=news')
-  expect(screen.getByRole('link', { name: 'Follow in a feed reader' }).getAttribute('href')).toBe('feed.xml')
+  expect(screen.getByRole('link', { name: 'Follow in a feed reader' }).getAttribute('href')).toBe(`${location.origin}/feed.xml`)
   fireEvent.click(screen.getByRole('tab', { name: 'Crate' }))
   expect(screen.queryByRole('link', { name: 'Follow in a feed reader' })).toBeNull()
 })

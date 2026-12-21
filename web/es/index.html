@@ -18,6 +18,10 @@
     <link rel="alternate" hreflang="x-default" href="https://dang3rzone.github.io/Crate/" />
     <link rel="icon" type="image/png" href="../crate.png" />
     <link rel="alternate" type="application/atom+xml" title="New and updated payloads" href="../feed.xml" />
+    <!-- The about text stays in the HTML for search engines, but shows only once the payloads are in, below them.
+         Inline, so it holds before the store's own CSS loads. Without JavaScript it shows right away. -->
+    <style>html:not(.ready) .about { display: none; }</style>
+    <noscript><style>html:not(.ready) .about { display: block; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>

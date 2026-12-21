@@ -27,6 +27,10 @@
         "description": "A free store for PS5 jailbreak payloads that adds them to Payload Manager."
       }
     </script>
+    <!-- The about text stays in the HTML for search engines, but shows only once the payloads are in, below them.
+         Inline, so it holds before the store's own CSS loads. Without JavaScript it shows right away. -->
+    <style>html:not(.ready) .about { display: none; }</style>
+    <noscript><style>html:not(.ready) .about { display: block; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
