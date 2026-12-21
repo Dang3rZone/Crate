@@ -1,7 +1,6 @@
-Crate 1.5.0 by Dang3rZone
+Crate 1.5.1 by Dang3rZone
 
-Share a payload with a link that shows what it is.
+A smoother start.
 
-- Open a payload and press Copy link. On Reddit, Discord or anywhere else, the link shows the payload's name and description.
-- The link opens the payload's own page, in English or Spanish, with how to install it on your PS5.
-- ps5-webkit-autoloader is now in Essentials: it's what you run to jailbreak the console each time you turn it on.
+- While the payloads load, the store shows empty cards in their place, so the page no longer jumps or shows the questions at the bottom first.
+- The feed link in the Spanish store's What's new tab works again.

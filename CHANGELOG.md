@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 (21 Dec 2026)
+
+- Placeholder cards while the payloads load, so the footer and questions no longer flash first
+- The feed link works in the Spanish store
+
 ## 1.5.0 (21 Dec 2026)
 
 - Copy a link to a payload page
