@@ -1,0 +1,7 @@
+{
+  "repo": "Phoenixx1202/LegacyJB",
+  "file": "*.elf",
+  "name": "LegacyJB",
+  "category": "System & Jailbreak",
+  "description": "Jailbreak service for homebrew apps, on port 9028."
+}

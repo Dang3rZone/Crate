@@ -1,0 +1,7 @@
+{
+  "repo": "Euphoric-Dev/HomeHider",
+  "file": "*.elf",
+  "name": "HomeHider",
+  "category": "Utilities & Tools",
+  "description": "Hides home screen tiles and folders and changes app icons and backgrounds."
+}
