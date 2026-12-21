@@ -1,10 +1,11 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { build, keyIcons, repoKey, report } from './build.ts'
 import { readCommunity } from './community.ts'
 import { ESSENTIALS, markEssentials } from './essentials.ts'
 import { feed } from './feed.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
+import { ASSET_FILES, ASSETS, hasPage, page, pagePath, sitemap } from './pages.ts'
 import { markSeen } from './seen.ts'
 import { source } from './source.ts'
 import type { Catalog, List, Payload, Source } from './types.ts'
@@ -76,6 +77,13 @@ await writeFile('dist/essentials.json', JSON.stringify(source('Crate: essentials
 await writeFile('dist/report.json', JSON.stringify(report(sources, LISTS, kept, dropped), null, 2))
 await writeFile('dist/feed.xml', feed(kept, SITE))
 await writeFile('dist/seen.json', JSON.stringify(seen))
+await writeFile('dist/sitemap.xml', sitemap(kept, SITE))
+await mkdir(`dist/${ASSETS}`, { recursive: true })
+for (const [from, to] of ASSET_FILES) await copyFile(from, `dist/${ASSETS}${to}`)
+for (const p of kept.filter(hasPage)) {
+  await mkdir(`dist/${pagePath(p)}`, { recursive: true })
+  await writeFile(`dist/${pagePath(p)}index.html`, page(p, kept, LISTS, SITE))
+}
 const used = new Set(kept.map((p) => p.icon_key))
 await writeFile('dist/icons.json', JSON.stringify({ icons: Object.fromEntries([...icons].filter(([k]) => used.has(k))) }))
 
