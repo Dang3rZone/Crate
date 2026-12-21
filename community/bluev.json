@@ -1,0 +1,7 @@
+{
+  "repo": "0xZ3n0x/BlueV",
+  "file": "*.elf",
+  "name": "BlueV",
+  "category": "Utilities & Tools",
+  "description": "Plays the console's sound on Bluetooth speakers and headphones."
+}

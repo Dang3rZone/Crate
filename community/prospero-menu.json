@@ -1,0 +1,7 @@
+{
+  "repo": "StonedModder/Prospero-Menu",
+  "file": "*.elf",
+  "name": "Prospero Menu",
+  "category": "Utilities & Tools",
+  "description": "Overlay menu you open with L3 and R3 in any app, with tiles homebrew can add to."
+}

@@ -1,0 +1,7 @@
+{
+  "repo": "wnzzer/ps5-wireguard",
+  "file": "*.elf",
+  "name": "WireGuard",
+  "category": "Networking & Servers",
+  "description": "Connects the console to a WireGuard VPN."
+}

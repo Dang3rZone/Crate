@@ -1,0 +1,7 @@
+{
+  "repo": "ghost1372/PlayTime",
+  "file": "*.elf",
+  "name": "PlayTime",
+  "category": "Utilities & Tools",
+  "description": "A web page that lists every installed game and how long you've played it."
+}

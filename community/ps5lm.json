@@ -1,0 +1,7 @@
+{
+  "repo": "cobanov/PS5LM",
+  "file": "*.elf",
+  "name": "PS5LM",
+  "category": "Other",
+  "description": "Runs GGUF language models on the console with llama.cpp."
+}
