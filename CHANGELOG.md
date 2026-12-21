@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2 (21 Dec 2026)
+
+- Faster start: icons load one by one as their cards show, a 4 KB logo, the body font preloaded
+
 ## 1.5.1 (21 Dec 2026)
 
 - Placeholder cards while the payloads load, so the footer and questions no longer flash first

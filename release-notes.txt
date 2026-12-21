@@ -1,6 +1,6 @@
-Crate 1.5.1 by Dang3rZone
+Crate 1.5.2 by Dang3rZone
 
-A smoother start.
+The store opens faster.
 
-- While the payloads load, the store shows empty cards in their place, so the page no longer jumps or shows the questions at the bottom first.
-- The feed link in the Spanish store's What's new tab works again.
+- Payloads show as soon as the list arrives. Each icon then loads on its own as its card comes into view, instead of one big file of all icons first.
+- The logo is now a small 4 KB image, and the text font starts loading with the page.
