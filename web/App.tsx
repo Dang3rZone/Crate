@@ -6,7 +6,7 @@ import { PayloadSheet } from './PayloadSheet.tsx'
 import { Safe } from './Safe.tsx'
 import { TabIcon } from './TabIcon.tsx'
 import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query, readQuery, SORTS, type Sort, loadCatalog, select, sortOf, TABS, writeQuery } from './catalog.ts'
-import logo from './crate.png'
+import logo from './crate.webp'
 import { useMyList } from './useMyList.ts'
 import { useStars } from './useStars.ts'
 import { HOME, IN_ES, otherLanguage, pickLanguage, t } from './i18n.ts'
@@ -61,7 +61,7 @@ export function App() {
       <header>
         <div className="brand">
           <h1>
-            <img src={logo} alt="" />
+            <img src={logo} alt="" width="72" height="72" />
             <span>
               Crate<small>{t('by Dang3rZone')}</small>
             </span>

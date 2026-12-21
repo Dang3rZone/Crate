@@ -22,7 +22,7 @@ const entry = (id: string, list: string, stars: number, icon_key?: string, categ
 const local = (url: string) => url.replace(`${location.origin}/`, '')
 
 function serve(payloads: Entry[], ok = true, others: Record<string, unknown> = {}) {
-  const files: Record<string, unknown> = { 'catalog.json': { payloads }, 'icons.json': { icons: { k: 'data:image/png;base64,AA' } }, ...others }
+  const files: Record<string, unknown> = { 'catalog.json': { payloads, icons: { k: 'icons/k.png' } }, ...others }
   vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(files[local(url)]), { status: ok ? 200 : 500 })))
 }
 
@@ -39,7 +39,7 @@ it('shows the Crate list first, most stars first', async () => {
   render(<App />)
   const names = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)
   expect(names).toEqual(['big', 'small'])
-  expect(screen.getByRole('heading', { level: 1 }).querySelector('img')?.getAttribute('src')).toContain('crate.png')
+  expect(screen.getByRole('heading', { level: 1 }).querySelector('img')?.getAttribute('src')).toContain('crate.webp')
   expect(screen.getByRole('tab', { name: 'Crate' }).getAttribute('aria-selected')).toBe('true')
 })
 
@@ -56,7 +56,7 @@ it('shows the payload icon, then the owner avatar, then initials', async () => {
   const { container } = render(<App />)
   await screen.findByText('with-icon')
   const srcs = [...container.querySelectorAll('img.icon')].map((i) => i.getAttribute('src'))
-  expect(srcs).toEqual(['data:image/png;base64,AA', 'https://github.com/o.png?size=96'])
+  expect(srcs).toEqual([`${location.origin}/icons/k.png`, 'https://github.com/o.png?size=96'])
   expect(container.querySelector('.initials')?.textContent).toBe('NG')
   fireEvent.error(container.querySelectorAll('img.icon')[1])
   expect(container.querySelectorAll('.initials')).toHaveLength(2)
@@ -144,7 +144,7 @@ it('copies the link to the payload page, which shows it in previews', async () =
 it('shows a loading crate while the payloads load, and the about text after', async () => {
   document.documentElement.classList.remove('ready')
   const waiting: (() => void)[] = []
-  const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('haul', 'curated', 122)] }, 'icons.json': { icons: {} } }
+  const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('haul', 'curated', 122)] } }
   vi.stubGlobal('fetch', vi.fn((url: string) => new Promise<Response>((resolve) => waiting.push(() => resolve(Response.json(files[local(url)] ?? {}))))))
   render(<App />)
   const loading = screen.getByRole('status')
@@ -320,7 +320,7 @@ it('stars a payload on Crate, remembers it in this browser and sorts by Crate st
   const sent: string[] = []
   const counts: Record<string, number> = { big: 1 }
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-    const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('big', 'curated', 900), entry('small', 'curated', 60)] }, 'icons.json': { icons: {} } }
+    const files: Record<string, unknown> = { 'catalog.json': { payloads: [entry('big', 'curated', 900), entry('small', 'curated', 60)] } }
     if (local(url) in files) return Response.json(files[local(url)])
     if (url.endsWith('/stars')) return Response.json(counts)
     sent.push(`${init?.method} ${url.split('/').pop()}`)

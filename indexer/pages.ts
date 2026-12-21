@@ -29,7 +29,7 @@ function clip(s: string, max: number): string {
 /** Logo and fonts the pages share, copied next to them so a page works opened from disk too. The CSS reaches them from p/<id>/. */
 export const ASSETS = 'p/_static/'
 export const ASSET_FILES: [from: string, to: string][] = [
-  ['web/crate.png', 'crate.png'],
+  ['web/crate.webp', 'crate.webp'],
   ['node_modules/@fontsource/oswald/files/oswald-latin-600-normal.woff2', 'oswald-600.woff2'],
   ['node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', 'plex-mono-400.woff2'],
   ['node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2', 'plex-mono-600.woff2'],
@@ -176,14 +176,14 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${html(site + pa
 <meta property="og:url" content="${html(url)}">
 <meta property="og:image" content="${site}crate-logo.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="${A}crate.png">
+<link rel="icon" type="image/webp" href="${A}crate.webp">
 <link rel="alternate" type="application/atom+xml" title="New and updated payloads" href="${site}feed.xml">
 <script type="application/ld+json">${jsonLd(data)}</script>
 <style>${style(A)}</style>
 </head>
 <body>
 <main>
-<header><a href="${store}"><img src="${A}crate.png" alt="" width="56" height="56"><span><strong>Crate</strong><small>${w.tagline}</small></span></a>
+<header><a href="${store}"><img src="${A}crate.webp" alt="" width="56" height="56"><span><strong>Crate</strong><small>${w.tagline}</small></span></a>
 <a class="lang" href="${html(site + pagePath(p, w.other.lang))}" hreflang="${w.other.lang}" lang="${w.other.lang}">${w.other.name}</a></header>
 <article>
 <div class="intro">
