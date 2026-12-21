@@ -9,7 +9,7 @@ import { avatarUrl, type Catalog, DEFAULT_QUERY, inList, MINE, NEWS, type Query,
 import logo from './crate.png'
 import { useMyList } from './useMyList.ts'
 import { useStars } from './useStars.ts'
-import { t } from './i18n.ts'
+import { IN_ES, otherLanguage, pickLanguage, t } from './i18n.ts'
 
 const MIN_STARS = [0, 100, 500, 1000]
 /** The GitHub form for a payload request. A GitHub account is expected, the same one that stars a dev's repo. */
@@ -178,6 +178,18 @@ export function App() {
             {t('Suggest it on GitHub')}
           </a>
           {t(', and Dang3rZone reads every request.')}
+        </p>
+        {/* Each language names itself, so it isn't translated. */}
+        <p>
+          {IN_ES ? (
+            <a href={otherLanguage()} hrefLang="en" lang="en" onClick={() => pickLanguage('en')}>
+              English
+            </a>
+          ) : (
+            <a href={otherLanguage()} hrefLang="es" lang="es" onClick={() => pickLanguage('es')}>
+              Español
+            </a>
+          )}
         </p>
       </footer>
       {adding && <AddGuide myUrl={mine.url} onClose={() => setAdding(false)} />}

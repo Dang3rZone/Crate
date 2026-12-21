@@ -8,5 +8,10 @@ export default defineConfig(({ command }) => ({
   base: './',
   plugins: [react()],
   publicDir: command === 'serve' ? '../dist' : 'public',
-  build: { outDir: '../dist', emptyOutDir: false },
+  // The Spanish store is its own page at es/, so search engines index it apart from the English one.
+  build: {
+    outDir: '../dist',
+    emptyOutDir: false,
+    rollupOptions: { input: { main: 'web/index.html', es: 'web/es/index.html' } },
+  },
 }))

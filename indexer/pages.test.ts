@@ -66,5 +66,32 @@ it('lists the store and every payload page with its last change', () => {
     [SITE, '2026-12-20'],
     [`${SITE}p/old/`, '2026-12-01'],
     [`${SITE}p/new/`, '2026-12-20'],
+    [`${SITE}es/`, '2026-12-20'],
+    [`${SITE}es/p/old/`, '2026-12-01'],
+    [`${SITE}es/p/new/`, '2026-12-20'],
   ])
+})
+
+it('makes a Spanish page at es/p/<id>/ that points to the English one and back', () => {
+  const p = entry('ftpsrv', { name: 'FTP Server', version: '1.4' })
+  const es = parse(page(p, [p, entry('other')], LISTS, SITE, 'es'))
+  const en = parse(page(p, [p], LISTS, SITE))
+  expect(es.documentElement.lang).toBe('es')
+  expect(es.title).toBe('FTP Server: payload para PS5 1.4 | Crate')
+  expect(es.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(`${SITE}es/p/ftpsrv/`)
+  const alternates = (doc: Document) => [...doc.querySelectorAll('link[hreflang]')].map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')])
+  const both = [
+    ['en', `${SITE}p/ftpsrv/`],
+    ['es', `${SITE}es/p/ftpsrv/`],
+    ['x-default', `${SITE}p/ftpsrv/`],
+  ]
+  expect(alternates(es)).toEqual(both)
+  expect(alternates(en)).toEqual(both)
+  expect(es.querySelector('a.button')?.getAttribute('href')).toBe(`${SITE}es/?p=ftpsrv`)
+  expect(es.querySelector('a.lang')?.getAttribute('href')).toBe(`${SITE}p/ftpsrv/`)
+  expect(en.querySelector('a.lang')?.getAttribute('href')).toBe(`${SITE}es/p/ftpsrv/`)
+  expect(es.querySelector('h2')?.textContent).toBe('Cómo instalar FTP Server en tu PS5')
+  expect(es.querySelector('img')?.getAttribute('src')).toBe('../../../p/_static/crate.png')
+  // The source to add is the same file in both languages.
+  expect(es.querySelector('code')?.textContent).toBe(`${SITE}payloads.json`)
 })
