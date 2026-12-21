@@ -102,4 +102,23 @@ export const ES: Record<string, string> = {
     'En esa página, ve a Settings, Manage Sources, pulsa Add Source, pega la URL y pulsa Add.',
   'Back on the PS5, the payloads are in Get Payloads. You only do this once per list.':
     'De vuelta en la PS5, los payloads están en Get Payloads. Solo lo haces una vez por lista.',
+  // About and questions under the store (index.html, data-t)
+  'PS5 payloads you can trust, always up to date': 'Payloads de PS5 de confianza, siempre al día',
+  "Crate is a free store for PS5 homebrew payloads. Find a payload for what you need, like a HEN, an FTP server, a game mounter or a cheats menu, see what's new and add it to Payload Manager. Payload Manager then installs and updates it on your jailbroken PS5.":
+    'Crate es una tienda gratuita de payloads homebrew para PS5. Encuentra un payload para lo que necesitas, como un HEN, un servidor FTP, un montador de juegos o un menú de trucos, mira las novedades y añádelo a Payload Manager. Después, Payload Manager lo instala y lo actualiza en tu PS5 con jailbreak.',
+  'Which payloads are in Crate?': '¿Qué payloads hay en Crate?',
+  'Only payloads the community trusts. The Crate list has payloads whose GitHub repo has 50 stars or more. Needs love has smaller payloads that were updated in the last 90 days. Repeats are merged, and old payloads that were replaced by a new one are left out.':
+    'Solo payloads en los que confía la comunidad. La lista Crate tiene payloads cuyo repo de GitHub tiene 50 estrellas o más. Necesita cariño tiene payloads más pequeños que se actualizaron en los últimos 90 días. Los repetidos se unen y los payloads antiguos que otro sustituyó se quedan fuera.',
+  'Does Crate host or change the files?': '¿Crate aloja o cambia los archivos?',
+  "No. Crate only lists payloads. Payload Manager downloads each file from its author's own GitHub release and checks it against its checksum.":
+    'No. Crate solo lista payloads. Payload Manager descarga cada archivo de la release de GitHub de su autor y lo comprueba con su checksum.',
+  'How do I add Crate to Payload Manager?': '¿Cómo añado Crate a Payload Manager?',
+  'Press Add to Payload Manager at the top of this page and copy a list. On the PS5, open Payload Manager, go to Settings, Manage Sources, and add the URL. You only do this once per list.':
+    'Pulsa Añadir a Payload Manager arriba en esta página y copia una lista. En la PS5, abre Payload Manager, ve a Settings, Manage Sources y añade la URL. Solo lo haces una vez por lista.',
+  'How often is Crate updated?': '¿Cada cuánto se actualiza Crate?',
+  "Every day. The What's new tab and the feed show payloads that were added or updated in the last 30 days.":
+    'Cada día. La pestaña Novedades y el feed muestran los payloads añadidos o actualizados en los últimos 30 días.',
+  'Is Crate free?': '¿Crate es gratis?',
+  'Yes. Crate is open source on GitHub, with no accounts, no ads and no tracking.':
+    'Sí. Crate es de código abierto en GitHub, sin cuentas, sin anuncios y sin seguimiento.',
 }

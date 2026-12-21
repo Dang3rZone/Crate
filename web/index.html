@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Crate</title>
-    <meta name="description" property="og:description" content="Find good PS5 payloads, see what's new, and add a list to Payload Manager once." />
-    <meta property="og:title" content="Crate, a store for PS5 payloads" />
+    <title>Crate: PS5 jailbreak payloads for Payload Manager</title>
+    <meta name="description" property="og:description" content="Free store for PS5 jailbreak payloads: HENs, FTP servers, game tools and more, checked daily. No duplicates. Add one source to Payload Manager and stay up to date." />
+    <meta property="og:title" content="Crate: PS5 jailbreak payloads for Payload Manager" />
+    <meta property="og:site_name" content="Crate" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dang3rzone.github.io/Crate/" />
     <meta property="og:image" content="https://dang3rzone.github.io/Crate/crate-logo.png" />
@@ -13,9 +14,34 @@
     <link rel="canonical" href="https://dang3rzone.github.io/Crate/" />
     <link rel="icon" type="image/png" href="./crate.png" />
     <link rel="alternate" type="application/atom+xml" title="New and updated payloads" href="./feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Crate",
+        "alternateName": "Crate PS5 payload store",
+        "url": "https://dang3rzone.github.io/Crate/",
+        "description": "A free store for PS5 jailbreak payloads that adds them to Payload Manager."
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Plain HTML, so search engines and AI tools read it without running the store. main.tsx translates every data-t text. -->
+    <section class="about" aria-labelledby="about">
+      <h2 id="about" data-t>PS5 payloads you can trust, always up to date</h2>
+      <p data-t>Crate is a free store for PS5 homebrew payloads. Find a payload for what you need, like a HEN, an FTP server, a game mounter or a cheats menu, see what's new and add it to Payload Manager. Payload Manager then installs and updates it on your jailbroken PS5.</p>
+      <h3 data-t>Which payloads are in Crate?</h3>
+      <p data-t>Only payloads the community trusts. The Crate list has payloads whose GitHub repo has 50 stars or more. Needs love has smaller payloads that were updated in the last 90 days. Repeats are merged, and old payloads that were replaced by a new one are left out.</p>
+      <h3 data-t>Does Crate host or change the files?</h3>
+      <p data-t>No. Crate only lists payloads. Payload Manager downloads each file from its author's own GitHub release and checks it against its checksum.</p>
+      <h3 data-t>How do I add Crate to Payload Manager?</h3>
+      <p data-t>Press Add to Payload Manager at the top of this page and copy a list. On the PS5, open Payload Manager, go to Settings, Manage Sources, and add the URL. You only do this once per list.</p>
+      <h3 data-t>How often is Crate updated?</h3>
+      <p data-t>Every day. The What's new tab and the feed show payloads that were added or updated in the last 30 days.</p>
+      <h3 data-t>Is Crate free?</h3>
+      <p data-t>Yes. Crate is open source on GitHub, with no accounts, no ads and no tracking.</p>
+    </section>
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>
