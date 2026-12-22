@@ -7,6 +7,7 @@ import { iconFile } from './icons.ts'
 import { fetchRepos } from './github.ts'
 import { dropReplaced, REPLACED } from './replaced.ts'
 import { ASSET_FILES, ASSETS, hasPage, LANGS, page, pagePath, sitemap } from './pages.ts'
+import { follow, latestReleases, releaseRepo } from './releases.ts'
 import { markSeen } from './seen.ts'
 import { source } from './source.ts'
 import type { Catalog, List, Payload, Source } from './types.ts'
@@ -17,8 +18,6 @@ const SOURCES: Omit<Source, 'payloads'>[] = [
   { id: 'mirror', url: 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json', trusted: true },
   { id: 'linkcentralizer', url: 'https://pedrohti.github.io/ps5-payloads-source/payloads.json' },
   { id: 'thewizwiki', url: 'https://thewizwikii.github.io/ps5-custom-payloads/payloads.json' },
-  // Haul publishes its own source with every release, so a new Haul is listed on the next run.
-  { id: 'haul', url: 'https://github.com/Dang3rZone/Haul/releases/latest/download/payloads.json' },
 ]
 // First list a payload fits wins. Each list is a Payload Manager source.
 // 50 stars means a payload has proven itself, so it stays however quiet it gets.
@@ -60,11 +59,23 @@ async function load(source: Omit<Source, 'payloads'>): Promise<Source> {
 // The oldest ones say 2026-10-30, which means that day or earlier.
 const known = await getJson<Record<string, string>>(SEEN)
 const community = await readCommunity('community', token)
-const sources = [
+const loaded = [
   ...(await Promise.all(SOURCES.map(load))),
   { id: 'community', url: 'https://github.com/Dang3rZone/Crate/tree/main/community', payloads: community.payloads },
 ]
+// Catalogs can be days behind, so each payload downloaded from its own repo follows that repo's latest release.
+const releases = await latestReleases([...new Set(loaded.flatMap((s) => s.payloads.map(releaseRepo)).filter((r) => r !== undefined))], token)
+const sources = loaded.map((s) => ({
+  ...s,
+  payloads: s.payloads.map((p) => {
+    const release = releases.get(releaseRepo(p) ?? '')
+    return release ? follow(p, release) : p
+  }),
+}))
 const all = sources.flatMap((s) => s.payloads)
+const before = loaded.flatMap((s) => s.payloads)
+const followed = all.filter((p, i) => p !== before[i]).length
+console.log(`Read ${releases.size} latest releases, ${followed} entries moved to a newer one`)
 const repos = [...new Set(all.map((p) => typeof p.source === 'string' && repoKey(p.source)).filter((r) => typeof r === 'string'))]
 const built = build(sources, await fetchRepos(repos, token), LISTS)
 const current = dropReplaced(built.kept, REPLACED)

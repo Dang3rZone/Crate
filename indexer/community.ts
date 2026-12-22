@@ -6,7 +6,7 @@ const FIELDS = ['repo', 'file', 'name', 'category', 'description'] as const
 // Keeps throwaway repos out. Checked on every run, so a repo recreated under an old name drops out too.
 const MIN_AGE_DAYS = 30
 
-async function get(path: string, token: string, missing: string) {
+export async function get(path: string, token: string, missing: string) {
   const res = await fetch(`https://api.github.com/repos/${path}`, { headers: { authorization: `bearer ${token}` } })
   if (res.status === 404) throw new Error(missing)
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`)

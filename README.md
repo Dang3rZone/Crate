@@ -37,7 +37,7 @@ The store's What's new tab shows every payload added or updated in the last 30 d
 
 ## How payloads are picked
 
-Apart from two short lists explained below, replaced payloads and Essentials, Crate doesn't pick payloads by hand. Every day it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. Nobody gets in or out because of who they are.
+Apart from two short lists explained below, replaced payloads and Essentials, Crate doesn't pick payloads by hand. Every 6 hours it rebuilds the lists from the sources below with the same public rules, so the lists follow what the community uses. A payload that downloads from its own GitHub repo also follows that repo's latest full release, so an update shows up within hours even when the sources are behind. Nobody gets in or out because of who they are.
 
 **Sources**, in this order:
 

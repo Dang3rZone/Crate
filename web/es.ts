@@ -118,8 +118,8 @@ export const ES: Record<string, string> = {
   'Press Add to Payload Manager at the top of this page and copy a list. On the PS5, open Payload Manager, go to Settings, Manage Sources, and add the URL. You only do this once per list.':
     'Pulsa Añadir a Payload Manager arriba en esta página y copia una lista. En la PS5, abre Payload Manager, ve a Settings, Manage Sources y añade la URL. Solo lo haces una vez por lista.',
   'How often is Crate updated?': '¿Cada cuánto se actualiza Crate?',
-  "Every day. The What's new tab and the feed show payloads that were added or updated in the last 30 days.":
-    'Cada día. La pestaña Novedades y el feed muestran los payloads añadidos o actualizados en los últimos 30 días.',
+  "Every 6 hours. The What's new tab and the feed show payloads that were added or updated in the last 30 days.":
+    'Cada 6 horas. La pestaña Novedades y el feed muestran los payloads añadidos o actualizados en los últimos 30 días.',
   'Is Crate free?': '¿Crate es gratis?',
   'Yes. Crate is open source on GitHub, with no accounts, no ads and no tracking.':
     'Sí. Crate es de código abierto en GitHub, sin cuentas, sin anuncios y sin seguimiento.',
