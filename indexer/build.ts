@@ -10,7 +10,7 @@ export function repoKey(source: string): string | undefined {
 const DAY = 86_400_000
 const parts = (v: string) => v.split(/\D+/).filter(Boolean).map(Number)
 
-function isNewer(a: string, b: string): boolean {
+export function isNewer(a: string, b: string): boolean {
   const [x, y] = [parts(a), parts(b)]
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
     const d = (x[i] ?? 0) - (y[i] ?? 0)
