@@ -81,6 +81,17 @@ describe('build', () => {
     expect(kept.map((p) => p.version)).toEqual(['13.1.40'])
   })
 
+  it("takes a newer release from an author's own source over the trusted catalogs", () => {
+    const own = payload({
+      url: 'https://github.com/Dang3rZone/Haul/releases/download/v2.4.2/haul.elf',
+      source: 'https://github.com/Dang3rZone/Haul',
+      version: '2.4.2',
+      checksum: '8967258fd0b5dccecc8c16126179a649dfe43e7bca6ebc948f5978b6bc7b7b61',
+    })
+    const { kept } = run([payload({ version: 'v2.4.0' })], [], [own])
+    expect(kept.map((p) => [p.version, p.url])).toEqual([['2.4.2', own.url]])
+  })
+
   it('takes icons from any source by id, then by repo', () => {
     const { kept } = run(
       [payload({}), payload({ id: 'haul-lite' })],
