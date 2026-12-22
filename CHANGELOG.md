@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.3 (22 Dec 2026)
+
+- Haul's own source is read, so a new Haul is listed on the next run
+
 ## 1.5.2 (21 Dec 2026)
 
 - Faster start: icons load one by one as their cards show, a 4 KB logo, the body font preloaded

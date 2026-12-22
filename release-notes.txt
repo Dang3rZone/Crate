@@ -1,6 +1,5 @@
-Crate 1.5.2 by Dang3rZone
+Crate 1.5.3 by Dang3rZone
 
-The store opens faster.
+New Haul releases reach Crate faster.
 
-- Payloads show as soon as the list arrives. Each icon then loads on its own as its card comes into view, instead of one big file of all icons first.
-- The logo is now a small 4 KB image, and the text font starts loading with the page.
+- Crate now reads Haul's own list of releases, so a new Haul shows up in Crate and in Payload Manager on the next daily run instead of waiting for the other catalogs.
