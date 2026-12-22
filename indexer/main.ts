@@ -17,6 +17,8 @@ const SOURCES: Omit<Source, 'payloads'>[] = [
   { id: 'mirror', url: 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json', trusted: true },
   { id: 'linkcentralizer', url: 'https://pedrohti.github.io/ps5-payloads-source/payloads.json' },
   { id: 'thewizwiki', url: 'https://thewizwikii.github.io/ps5-custom-payloads/payloads.json' },
+  // Haul publishes its own source with every release, so a new Haul is listed on the next run.
+  { id: 'haul', url: 'https://github.com/Dang3rZone/Haul/releases/latest/download/payloads.json' },
 ]
 // First list a payload fits wins. Each list is a Payload Manager source.
 // 50 stars means a payload has proven itself, so it stays however quiet it gets.
