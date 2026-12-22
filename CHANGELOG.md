@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 (22 Dec 2026)
+
+- Payloads follow their own GitHub releases, and the lists are rebuilt every 6 hours
+
 ## 1.5.3 (22 Dec 2026)
 
 - Haul's own source is read, so a new Haul is listed on the next run

@@ -1,5 +1,7 @@
-Crate 1.5.3 by Dang3rZone
+Crate 1.6.0 by Dang3rZone
 
-New Haul releases reach Crate faster.
+Updates show up within hours.
 
-- Crate now reads Haul's own list of releases, so a new Haul shows up in Crate and in Payload Manager on the next daily run instead of waiting for the other catalogs.
+- When a payload comes from its own GitHub repo, Crate now checks that repo's latest release on every rebuild, so a new version no longer waits for the other catalogs to list it.
+- Crate rebuilds its lists every 6 hours instead of once a day.
+- If a release can't be matched or has no checksum, Crate keeps the version it had, so nothing disappears.
