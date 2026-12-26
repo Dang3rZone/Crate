@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 (26 Dec 2026)
+
+- How to jailbreak on 14.00 to 14.42, and the WebKit autoloader marked as up to 13.60
+
 ## 1.6.0 (22 Dec 2026)
 
 - Payloads follow their own GitHub releases, and the lists are rebuilt every 6 hours

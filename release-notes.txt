@@ -1,7 +1,6 @@
-Crate 1.6.0 by Dang3rZone
+Crate 1.6.1 by Dang3rZone
 
-Updates show up within hours.
+Help for firmware 14.
 
-- When a payload comes from its own GitHub repo, Crate now checks that repo's latest release on every rebuild, so a new version no longer waits for the other catalogs to list it.
-- Crate rebuilds its lists every 6 hours instead of once a day.
-- If a release can't be matched or has no checksum, Crate keeps the version it had, so nothing disappears.
+- A new question in the store explains how to jailbreak on firmware 14.00 to 14.42 with ElNino, and links to its steps.
+- The WebKit autoloader in Essentials now says it works on firmware up to 13.60.
