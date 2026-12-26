@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 (26 Dec 2026)
+
+- The firmware 14 changes from 1.6.1, which missed that release
+
 ## 1.6.1 (26 Dec 2026)
 
 - How to jailbreak on 14.00 to 14.42, and the WebKit autoloader marked as up to 13.60

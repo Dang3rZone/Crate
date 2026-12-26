@@ -1,6 +1,7 @@
-Crate 1.6.1 by Dang3rZone
+Crate 1.6.2 by Dang3rZone
 
-Help for firmware 14.
+Help for firmware 14, now for real.
 
+- 1.6.1 went out without its changes. This release has them.
 - A new question in the store explains how to jailbreak on firmware 14.00 to 14.42 with ElNino, and links to its steps.
 - The WebKit autoloader in Essentials now says it works on firmware up to 13.60.
