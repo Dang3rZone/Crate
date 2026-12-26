@@ -1,0 +1,7 @@
+{
+  "repo": "eymenhuda/elnino-autoloader",
+  "file": "eymenhuda-elninoautoloader.elf",
+  "name": "ElNino Autoloader",
+  "category": "System & Jailbreak",
+  "description": "Installs a home screen app that runs the ElNino jailbreak on firmware 14.00 to 14.42, then your autoload payloads."
+}
