@@ -6,6 +6,8 @@ A store for PS5 payloads, by Dang3rZone. Crate brings together the payload lists
 
 ## Add Crate to Payload Manager
 
+Jailbreak first. On firmware up to 13.60 the WebKit autoloader in Essentials does it each time you turn the console on. On 14.00 to 14.42, follow [ElNino](https://github.com/BreadJS/elnino)'s steps.
+
 You choose in [the store](https://dang3rzone.github.io/Crate/) on your phone or PC, and Payload Manager does the rest on the PS5. The store is in English, or in Spanish when that's your browser's first language. Payload descriptions stay as their authors wrote them.
 
 1. Copy one of these:

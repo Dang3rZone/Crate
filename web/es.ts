@@ -120,6 +120,9 @@ export const ES: Record<string, string> = {
   'How often is Crate updated?': '¿Cada cuánto se actualiza Crate?',
   "Every 6 hours. The What's new tab and the feed show payloads that were added or updated in the last 30 days.":
     'Cada 6 horas. La pestaña Novedades y el feed muestran los payloads añadidos o actualizados en los últimos 30 días.',
+  'How do I jailbreak on firmware 14.00 to 14.42?': '¿Cómo hago el jailbreak con el firmware 14.00 a 14.42?',
+  'With ElNino, a WebKit jailbreak by BreadJS, Ascend and GK1899. Follow the steps on its GitHub page, then come back here once Payload Manager is running. On 13.60 or lower, the WebKit autoloader in Essentials is the easier way.':
+    'Con ElNino, un jailbreak por WebKit de BreadJS, Ascend y GK1899. Sigue los pasos de su página de GitHub y vuelve aquí cuando Payload Manager esté en marcha. Con 13.60 o menos, el autoloader de WebKit de Imprescindibles es lo más fácil.',
   'Is Crate free?': '¿Crate es gratis?',
   'Yes. Crate is open source on GitHub, with no accounts, no ads and no tracking.':
     'Sí. Crate es de código abierto en GitHub, sin cuentas, sin anuncios y sin seguimiento.',
